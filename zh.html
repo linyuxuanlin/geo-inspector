@@ -1,24 +1,365 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GEO Inspector — SEO 与 AI 搜索可发现性审计</title><meta name="description" content="在本地检查 HTML、canonical、robots.txt、sitemap 与 llms.txt。保留实际证据，拒绝虚构 AI 可见性分数。"><link rel="canonical" href="https://geo-inspector.wiki-power.com/zh"><link rel="alternate" hreflang="en" href="https://geo-inspector.wiki-power.com/"><link rel="alternate" hreflang="zh-CN" href="https://geo-inspector.wiki-power.com/zh"><meta property="og:title" content="GEO Inspector — SEO 与 AI 搜索可发现性审计"><meta property="og:description" content="在本地检查 HTML、canonical、robots.txt、sitemap 与 llms.txt。保留实际证据，拒绝虚构 AI 可见性分数。"><meta property="og:url" content="https://geo-inspector.wiki-power.com/zh"><link rel="icon" href="/icon.svg"><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"GEO Inspector","applicationCategory":"DeveloperApplication","operatingSystem":"Web browser or Node.js 22+","url":"https://geo-inspector.wiki-power.com/","description":"Local-first evidence-based SEO and GEO technical readiness audit","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isAccessibleForFree":true,"softwareVersion":"0.1.0"}</script></head>
-<body><a class="skip" href="#workspace">跳至工作台</a>
-<header class="top"><div class="container top-inner"><a class="brand" href="/zh"><img src="/icon.svg" alt="" width="32" height="32"><span>GEO<span class="word"> Inspector</span></span></a><nav aria-label="导航"><a class="active" href="/zh">工作台</a><a href="/guide">指南</a><a href="/methodology">方法</a></nav><div class="nav-end"><a class="locale" href="/">English</a><a class="repo-link" href="https://github.com/linyuxuanlin/geo-inspector">GitHub ↗</a></div></div></header>
-<main id="workspace" class="container">
-<section class="intro"><div><p class="kicker"><span class="status-dot"></span>独立 · 本地优先</p><h1>看清网页的可发现性。</h1><p class="lede">检查网页被搜索引擎和 AI 搜索发现所需的技术信号。查看每项发现、实际证据与下一步建议。</p></div><div class="intro-note"><span class="tag">只看证据</span><p>技术就绪检查不等于搜索排名或真实 AI 引用。</p></div></section>
-<section class="workbench" aria-label="审计工作台">
-<aside class="source-panel"><div class="panel-head"><div><span class="eyebrow">01 / 来源</span><h2>目标网页</h2></div><span class="pill"><span class="status-dot"></span>离线</span></div>
-<form id="audit-form" novalidate>
-<label class="label" for="url">网页地址 <span>仅用于定位</span></label><div class="url-input"><span>↗</span><input id="url" type="url" placeholder="https://example.com/" required autocomplete="off"></div>
-<p class="hint">浏览器不会访问该地址，请提供下方 HTML。</p>
-<div class="artifact-head"><label class="label">源文件</label><span id="art-count" class="tiny">0 / 4</span></div>
-<div class="tabs" role="tablist" aria-label="源文件类型"><button type="button" role="tab" aria-selected="true" data-tab="html" id="tab-html" aria-controls="artifact-html">HTML<span class="required"> *</span></button><button type="button" role="tab" aria-selected="false" data-tab="robots" id="tab-robots" aria-controls="artifact-robots">Robots</button><button type="button" role="tab" aria-selected="false" data-tab="sitemap" id="tab-sitemap" aria-controls="artifact-sitemap">Sitemap</button><button type="button" role="tab" aria-selected="false" data-tab="llms" id="tab-llms" aria-controls="artifact-llms">llms.txt</button></div>
-<div role="tabpanel" id="artifact-html" aria-labelledby="tab-html" class="artifact" ><label class="sr" for="html">HTML</label><textarea id="html" spellcheck="false" placeholder="粘贴源文件内容…" rows="7"></textarea><div class="artifact-footer"><label class="file-action" for="file-html"><span>↑</span>选择文件</label><input class="sr" id="file-html" type="file" accept=".txt,.html,.htm,.xml,text/plain,text/html,application/xml"><span class="tiny" id="size-html">0 B / 2 MB</span><button type="button" class="text-button clear" data-clear="html">清除</button></div></div><div role="tabpanel" id="artifact-robots" aria-labelledby="tab-robots" class="artifact" hidden><label class="sr" for="robots">robots.txt</label><textarea id="robots" spellcheck="false" placeholder="粘贴源文件内容…" rows="7"></textarea><div class="artifact-footer"><label class="file-action" for="file-robots"><span>↑</span>选择文件</label><input class="sr" id="file-robots" type="file" accept=".txt,.html,.htm,.xml,text/plain,text/html,application/xml"><span class="tiny" id="size-robots">0 B / 2 MB</span><button type="button" class="text-button clear" data-clear="robots">清除</button></div></div><div role="tabpanel" id="artifact-sitemap" aria-labelledby="tab-sitemap" class="artifact" hidden><label class="sr" for="sitemap">Sitemap XML</label><textarea id="sitemap" spellcheck="false" placeholder="粘贴源文件内容…" rows="7"></textarea><div class="artifact-footer"><label class="file-action" for="file-sitemap"><span>↑</span>选择文件</label><input class="sr" id="file-sitemap" type="file" accept=".txt,.html,.htm,.xml,text/plain,text/html,application/xml"><span class="tiny" id="size-sitemap">0 B / 2 MB</span><button type="button" class="text-button clear" data-clear="sitemap">清除</button></div></div><div role="tabpanel" id="artifact-llms" aria-labelledby="tab-llms" class="artifact" hidden><label class="sr" for="llms">llms.txt</label><textarea id="llms" spellcheck="false" placeholder="粘贴源文件内容…" rows="7"></textarea><div class="artifact-footer"><label class="file-action" for="file-llms"><span>↑</span>选择文件</label><input class="sr" id="file-llms" type="file" accept=".txt,.html,.htm,.xml,text/plain,text/html,application/xml"><span class="tiny" id="size-llms">0 B / 2 MB</span><button type="button" class="text-button clear" data-clear="llms">清除</button></div></div>
-<div class="actions"><button class="primary" id="run" type="submit">开始审计 <span>→</span></button><button class="secondary" id="sample" type="button">试用示例</button></div><button class="text-button reset" type="button" id="reset">重置工作台</button><p id="input-status" class="status" role="status" aria-live="polite"></p>
-</form><div class="local-note"><span class="lock-icon">◇</span><div><strong>文件仅在本地处理</strong><p>无上传接口。需要直接审计真实网址？使用本地命令行。</p><a href="/guide#cli">CLI 与 MCP 指南 →</a></div></div></aside>
-<section class="report-panel" aria-labelledby="report-title"><div class="panel-head"><div><span class="eyebrow">02 / 报告</span><h2 id="report-title">就绪报告</h2></div><div id="report-actions" class="export-actions" hidden><button id="copy-report" class="small-action">复制</button><button id="export-json" class="small-action">JSON ↓</button><button id="export-md" class="small-action">MD ↓</button></div></div>
-<div id="empty" class="empty-state"><div class="empty-graphic" aria-hidden="true"><div class="doc"><div></div><i></i><i></i><i></i></div><div class="connector"></div><div class="mini-findings"><div><b></b><i></i></div><div><b></b><i></i></div><div><b></b><i></i></div></div></div><h3>让证据清晰可见。</h3><p>提供源文件，或试用原创合成示例查看报告。空白状态不会虚构任何结果。</p><div class="empty-tags"><span>Canonical</span><span>Robots</span><span>JSON-LD</span><span>Sitemap</span></div></div>
-<div id="report" hidden><div id="report-context" class="report-context"></div><div id="counts" class="count-grid"></div><p class="report-note">统计的是已观察到的检查项，不是 SEO/GEO 分数。未知并不等于通过。</p><div class="filters"><label class="sr" for="filter">筛选检查项</label><select id="filter"><option value="all">全部状态</option><option value="warning">警告</option><option value="missing">缺失</option><option value="unknown">未知</option><option value="pass">通过</option></select><label class="sr" for="search">搜索证据</label><input id="search" type="search" placeholder="搜索发现…"><span id="finding-count" class="tiny"></span></div><div id="findings"></div><details id="limitation"><summary>审计边界</summary><ul id="limitations"></ul></details></div>
-</section></section>
-<section class="observation"><div class="observe-intro"><p class="eyebrow">03 / 观察</p><h2>真实 AI 回答是独立证据。</h2><p>记录你实际看到的回答、模型、问题与日期。文本内网址和你报告的引用分别保存，不从就绪报告推断。</p></div><form id="observation-form"><div class="obs-row"><label>模型<input id="model" placeholder="例如你使用的模型"></label><label>观察日期<input id="date" type="date"></label></div><label>原始问题<input id="question" placeholder="你问了什么？"></label><label>实际回答<textarea id="answer" rows="4" placeholder="粘贴实际回答…"></textarea></label><label>明确引用网址（可选，每行一个）<textarea id="citations" rows="2"></textarea></label><div class="obs-actions"><button id="add-observation" class="secondary" type="submit">添加证据</button><span id="obs-status" role="status" class="status"></span></div></form><div id="observations" class="observations"></div></section>
-<section class="learn"><div><p class="eyebrow">方法</p><h2>技术审计，不是可见性计分器。</h2><p>本工具解析源 HTML 和相关文件，标记观察到的指令与缺失项，而不声称搜索引擎或模型如何使用这些信号。</p></div><div class="learn-links"><a href="/guide"><strong>如何执行审计</strong><span>离线浏览器、CLI 与 MCP →</span></a><a href="/methodology"><strong>证据与边界</strong><span>了解实际测量范围 →</span></a></div></section>
-</main><footer><div class="container footer-inner"><span><strong>GEO Inspector</strong> / MIT 开源</span><div><a href="/privacy">隐私</a><a href="/llms.txt">llms.txt</a><a href="/ai-tool.json">工具规范</a><a href="https://github.com/linyuxuanlin/geo-inspector">GitHub ↗</a></div></div></footer><script type="module" src="/src/app.mjs"></script>
-</body></html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="x-dns-prefetch-control" content="off" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>GEO Inspector | SEO 与 AI 搜索可发现性审计</title>
+    <meta
+      name="description"
+      content="在本地检查 HTML、canonical、robots.txt、sitemap 与 llms.txt。按优先级复核源码证据并导出技术审计报告。"
+    />
+    <link rel="canonical" href="https://geo-inspector.wiki-power.com/zh" />
+    <link rel="alternate" hreflang="en" href="https://geo-inspector.wiki-power.com/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://geo-inspector.wiki-power.com/zh" />
+    <meta property="og:title" content="GEO Inspector | SEO 与 AI 搜索可发现性审计" />
+    <meta
+      property="og:description"
+      content="在本地检查 HTML、canonical、robots.txt、sitemap 与 llms.txt。按优先级复核源码证据并导出技术审计报告。"
+    />
+    <meta property="og:url" content="https://geo-inspector.wiki-power.com/zh" />
+    <link rel="icon" href="/icon.svg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "GEO Inspector",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Web browser or Node.js 22+",
+        "url": "https://geo-inspector.wiki-power.com/",
+        "description": "Local-first evidence-based SEO and GEO technical readiness audit",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "isAccessibleForFree": true,
+        "softwareVersion": "0.1.0"
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#workspace">跳至工作台</a>
+    <header class="top">
+      <div class="container bar">
+        <a class="brand" href="/zh"><img src="/icon.svg" alt="" width="32" height="32" />GEO Inspector</a>
+        <nav aria-label="导航">
+          <a aria-current="page" href="/zh">工作台</a><a href="/guide">指南</a><a href="/methodology">方法</a>
+        </nav>
+        <div class="nav-end">
+          <a href="/"><i data-icon="globe"></i>English</a
+          ><a class="repo" href="https://github.com/linyuxuanlin/geo-inspector"
+            >GitHub<i data-icon="outside"></i
+          ></a>
+        </div>
+      </div>
+    </header>
+    <main id="workspace" class="container">
+      <div class="intro">
+        <div>
+          <h1>网站审计</h1>
+          <p>用本地网页源文件检查搜索引擎与 AI 爬虫的访问条件。</p>
+        </div>
+        <a class="jump" href="#manual"><i data-icon="observe"></i>AI 观察记录<span id="obs-count">0</span></a>
+      </div>
+      <div class="workbench">
+        <aside id="source" class="source-panel">
+          <div class="panel-head">
+            <h2><i data-icon="files"></i>审计来源</h2>
+            <button class="plain" id="reset" type="button" title="重置来源、报告和观察记录">
+              <i data-icon="reset"></i>重置
+            </button>
+          </div>
+          <form id="audit-form" novalidate autocomplete="off">
+            <label class="label" for="url">页面网址 <span>必填</span></label>
+            <div class="url-input">
+              <i data-icon="link"></i
+              ><input
+                id="url"
+                type="url"
+                placeholder="https://example.com/"
+                required
+                aria-describedby="url-hint"
+                spellcheck="false"
+              />
+            </div>
+            <p class="hint" id="url-hint">用于解析链接和核对页面引用；浏览器不会自动请求该网址。</p>
+            <div class="artifact-head"><strong>源文件</strong><span id="art-count"></span></div>
+            <p class="hint source-requirement">HTML 必填，其他支持文件选填。</p>
+            <div class="tabs" role="tablist" aria-label="文件类型">
+              <button
+                type="button"
+                role="tab"
+                aria-selected="true"
+                data-tab="html"
+                id="tab-html"
+                aria-controls="artifact-html"
+              >
+                HTML *</button
+              ><button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-tab="robots"
+                id="tab-robots"
+                aria-controls="artifact-robots"
+              >
+                Robots</button
+              ><button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-tab="sitemap"
+                id="tab-sitemap"
+                aria-controls="artifact-sitemap"
+              >
+                Sitemap</button
+              ><button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-tab="llms"
+                id="tab-llms"
+                aria-controls="artifact-llms"
+              >
+                llms.txt
+              </button>
+            </div>
+
+            <div role="tabpanel" id="artifact-html" aria-labelledby="tab-html" class="artifact">
+              <label class="sr" for="html">HTML</label>
+              <textarea
+                id="html"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder="在此粘贴网页 HTML 或拖入文件"
+                rows="7"
+                required
+              ></textarea>
+              <div class="artifact-footer">
+                <label class="file-action"
+                  ><i data-icon="upload"></i>选择文件<input
+                    class="sr"
+                    id="file-html"
+                    type="file"
+                    accept=".txt,.html,.htm,.xml,.md,text/plain,text/html,application/xml"
+                /></label>
+                <span class="tiny" id="size-html">0 B / 2 MB</span>
+                <button type="button" class="plain clear" data-clear="html">清空</button>
+              </div>
+              <p id="name-html" class="file-name" hidden></p>
+            </div>
+            <div role="tabpanel" id="artifact-robots" aria-labelledby="tab-robots" class="artifact" hidden>
+              <label class="sr" for="robots">robots.txt</label>
+              <textarea
+                id="robots"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder="粘贴 robots.txt 或拖入文件（可选）"
+                rows="7"
+              ></textarea>
+              <div class="artifact-footer">
+                <label class="file-action"
+                  ><i data-icon="upload"></i>选择文件<input
+                    class="sr"
+                    id="file-robots"
+                    type="file"
+                    accept=".txt,.html,.htm,.xml,.md,text/plain,text/html,application/xml"
+                /></label>
+                <span class="tiny" id="size-robots">0 B / 2 MB</span>
+                <button type="button" class="plain clear" data-clear="robots">清空</button>
+              </div>
+              <p id="name-robots" class="file-name" hidden></p>
+            </div>
+            <div role="tabpanel" id="artifact-sitemap" aria-labelledby="tab-sitemap" class="artifact" hidden>
+              <label class="sr" for="sitemap">sitemap.xml</label>
+              <textarea
+                id="sitemap"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder="粘贴 sitemap.xml 或拖入文件（可选）"
+                rows="7"
+              ></textarea>
+              <div class="artifact-footer">
+                <label class="file-action"
+                  ><i data-icon="upload"></i>选择文件<input
+                    class="sr"
+                    id="file-sitemap"
+                    type="file"
+                    accept=".txt,.html,.htm,.xml,.md,text/plain,text/html,application/xml"
+                /></label>
+                <span class="tiny" id="size-sitemap">0 B / 2 MB</span>
+                <button type="button" class="plain clear" data-clear="sitemap">清空</button>
+              </div>
+              <p id="name-sitemap" class="file-name" hidden></p>
+            </div>
+            <div role="tabpanel" id="artifact-llms" aria-labelledby="tab-llms" class="artifact" hidden>
+              <label class="sr" for="llms">llms.txt</label>
+              <textarea
+                id="llms"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder="粘贴 llms.txt 或拖入文件（可选）"
+                rows="7"
+              ></textarea>
+              <div class="artifact-footer">
+                <label class="file-action"
+                  ><i data-icon="upload"></i>选择文件<input
+                    class="sr"
+                    id="file-llms"
+                    type="file"
+                    accept=".txt,.html,.htm,.xml,.md,text/plain,text/html,application/xml"
+                /></label>
+                <span class="tiny" id="size-llms">0 B / 2 MB</span>
+                <button type="button" class="plain clear" data-clear="llms">清空</button>
+              </div>
+              <p id="name-llms" class="file-name" hidden></p>
+            </div>
+            <div class="actions">
+              <button class="primary" id="run" type="submit">运行审计<i data-icon="arrow"></i></button>
+              <button id="sample" type="button">试用示例</button>
+            </div>
+            <button hidden class="plain" id="return-check" type="button"></button>
+            <p id="input-status" class="status" role="status"></p>
+          </form>
+          <div class="privacy"><i data-icon="lock"></i>仅在本地处理，文件保留在当前标签页。</div>
+          <details class="cli">
+            <summary><i data-icon="terminal"></i>通过 CLI 或 MCP 审计在线网址</summary>
+            <div>
+              <p>完成安装后，将示例替换为公开的 HTTPS 网址，在本地执行。</p>
+              <code id="command">node bin/geo-inspector.mjs https://example.com/</code>
+              <div>
+                <button type="button" class="plain" id="copy-command"><i data-icon="copy"></i>复制命令</button
+                ><a href="/guide#cli">安装指南</a><a href="/guide#mcp">MCP</a>
+              </div>
+              <p class="status" role="status" id="cli-status"></p>
+            </div>
+          </details>
+        </aside>
+        <section class="report-panel" id="results" aria-labelledby="report-title">
+          <div class="panel-head">
+            <h2 id="report-title" tabindex="-1"><i data-icon="report"></i>审计报告</h2>
+            <div id="report-actions" hidden>
+              <button id="copy-report" title="复制完整 Markdown 报告"><i data-icon="copy"></i>复制</button>
+              <button id="export-json"><i data-icon="download"></i>JSON</button>
+              <button id="export-md"><i data-icon="download"></i>MD</button>
+            </div>
+          </div>
+          <p id="copy-status" class="status" role="status"></p>
+          <div id="empty">
+            <div class="waiting">
+              <img src="/inspection.svg" alt="" width="500" height="160" />
+              <h3>准备开始检查</h3>
+              <p>运行审计，按优先级查看发现、源码证据和后续建议。</p>
+              <button type="button" id="preview" class="plain">
+                <i data-icon="demo"></i>查看合成示例<i data-icon="arrow"></i>
+              </button>
+            </div>
+            <div class="scope">
+              <h3>检查范围</h3>
+              <ul>
+                <li>
+                  <i data-icon="compass"></i>
+                  <div>
+                    <strong>索引设置</strong>
+                    <p>索引指令、规范网址和 HTTP 证据</p>
+                  </div>
+                </li>
+                <li>
+                  <i data-icon="code"></i>
+                  <div>
+                    <strong>页面内容</strong>
+                    <p>标题、描述、层级、链接和 JSON-LD</p>
+                  </div>
+                </li>
+                <li>
+                  <i data-icon="globe"></i>
+                  <div>
+                    <strong>爬虫权限</strong>
+                    <p>robots.txt 中的搜索、AI 搜索和训练规则</p>
+                  </div>
+                </li>
+                <li>
+                  <i data-icon="branch"></i>
+                  <div>
+                    <strong>发现文件</strong>
+                    <p>站点地图结构、页面是否列入地图和可选的 llms.txt</p>
+                  </div>
+                </li>
+              </ul>
+              <p class="note">技术检查无法确认排名、索引状态或 AI 引用。</p>
+            </div>
+          </div>
+          <div id="report" hidden>
+            <div class="overview">
+              <div id="report-context"></div>
+              <div id="counts" aria-label="按检查状态筛选"></div>
+              <p class="note">数字仅代表检查项数量。排名与 AI 引用未经验证，未知表示证据不足。</p>
+            </div>
+            <div class="filters">
+              <label class="search"
+                ><i data-icon="search"></i><span class="sr">搜索检查项和证据</span
+                ><input id="search" type="search" placeholder="搜索检查项…"
+              /></label>
+              <select id="filter" aria-label="状态">
+                <option value="all">全部状态</option>
+                <option value="warning">警告</option>
+                <option value="missing">缺失</option>
+                <option value="unknown">未知</option>
+                <option value="pass">通过</option>
+              </select>
+              <select id="priority" aria-label="优先级">
+                <option value="all">全部优先级</option>
+                <option value="critical">关键</option>
+                <option value="high">高</option>
+                <option value="medium">中</option>
+                <option value="info">提示</option>
+              </select>
+              <select id="group" aria-label="检查范围">
+                <option value="all">全部范围</option>
+                <option value="indexing">索引设置</option>
+                <option value="content">页面内容</option>
+                <option value="crawlers">爬虫权限</option>
+                <option value="discovery">发现文件</option>
+              </select>
+              <span id="finding-count" role="status"></span>
+            </div>
+            <div class="columns" aria-hidden="true">
+              <span>检查项</span><span>来源</span><span>优先级</span><span>状态</span>
+            </div>
+            <div id="findings"></div>
+            <details id="limitation">
+              <summary>审计局限</summary>
+              <ul id="limitations"></ul>
+            </details>
+            <a class="back" href="#source">返回来源</a>
+          </div>
+        </section>
+      </div>
+      <section id="manual" class="observation">
+        <div class="observe-intro">
+          <h2><i data-icon="observe"></i>AI 观察记录</h2>
+          <p>手动记录你看到的回答。正文网址和你填写的引用会分开列出，两者均未经独立验证。</p>
+          <p>观察记录会随报告导出，不影响技术检查结果。</p>
+          <a href="#results">返回报告 ↑</a>
+        </div>
+        <form id="observation-form" autocomplete="off">
+          <div class="obs-row">
+            <label>模型<input id="model" required placeholder="模型名称" /></label
+            ><label>观察日期<input id="date" type="date" required /></label>
+          </div>
+          <label>原始问题<input id="question" required placeholder="例如，哪些工具可以审计网站？" /></label>
+          <label>实际回答<textarea id="answer" required rows="3" placeholder="粘贴回答…"></textarea></label>
+          <label>报告的引用网址（可选，每行一个）<textarea id="citations" rows="2"></textarea></label>
+          <div class="obs-actions">
+            <button id="add-observation" type="submit">添加观察记录</button
+            ><span id="obs-status" role="status" class="status"></span>
+          </div>
+        </form>
+        <div id="observations"></div>
+      </section>
+    </main>
+    <footer class="container">
+      <strong>GEO Inspector · MIT</strong><a href="/guide">指南</a><a href="/methodology">方法</a
+      ><a href="/privacy">隐私</a><a href="/llms.txt">llms.txt</a><a href="/ai-tool.json">工具规范</a
+      ><a href="https://github.com/linyuxuanlin/geo-inspector">GitHub ↗</a>
+    </footer>
+    <script type="module" src="/src/app.mjs"></script>
+  </body>
+</html>

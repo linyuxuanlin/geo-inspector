@@ -1,1 +1,8 @@
-{"label":"Original synthetic demonstration (not an audited live website)","url":"https://fixture.example.com/","html":"<!doctype html><html lang='en'><head><title>Fixture Workshop</title><meta name='robots' content='noindex'><link rel='canonical' href='https://fixture.example.com/old'><script type='application/ld+json'>{\"@type\":\"SoftwareApplication\",\"name\":\"Fixture Workshop\"}</script></head><body><h1>Fixture Workshop</h1><h3>Documentation</h3><a href='/guide'>Guide</a></body></html>","robots":"User-agent: *\nAllow: /\nUser-agent: OAI-SearchBot\nDisallow: /","sitemap":"<urlset><url><loc>https://fixture.example.com/old</loc></url></urlset>","llms":"# Fixture Workshop\n> Original synthetic example\n- Guide: https://fixture.example.com/guide"}
+{
+  "label": "Original synthetic demonstration (not an audited live website)",
+  "url": "https://fixture.example.com/",
+  "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <title>Fixture Workshop</title>\n  <meta name=\"robots\" content=\"noindex\">\n  <link rel=\"canonical\" href=\"https://fixture.example.com/old\">\n  <script type=\"application/ld+json\">\n    {\"@type\":\"SoftwareApplication\",\"name\":\"Fixture Workshop\"}\n  </script>\n</head>\n<body>\n  <h1>Fixture Workshop</h1>\n  <h3>Documentation</h3>\n  <a href=\"/guide\">Guide</a>\n</body>\n</html>",
+  "robots": "User-agent: *\nAllow: /\nUser-agent: OAI-SearchBot\nDisallow: /",
+  "sitemap": "<urlset><url><loc>https://fixture.example.com/old</loc></url></urlset>",
+  "llms": "# Fixture Workshop\n> Original synthetic example\n- Guide: https://fixture.example.com/guide"
+}

@@ -1,24 +1,386 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GEO Inspector — evidence-first SEO & AI search audit</title><meta name="description" content="Audit HTML, canonical URLs, robots.txt, sitemap and llms.txt locally. Evidence-based findings, not fabricated AI visibility scores."><link rel="canonical" href="https://geo-inspector.wiki-power.com/"><link rel="alternate" hreflang="en" href="https://geo-inspector.wiki-power.com/"><link rel="alternate" hreflang="zh-CN" href="https://geo-inspector.wiki-power.com/zh"><meta property="og:title" content="GEO Inspector — evidence-first SEO & AI search audit"><meta property="og:description" content="Audit HTML, canonical URLs, robots.txt, sitemap and llms.txt locally. Evidence-based findings, not fabricated AI visibility scores."><meta property="og:url" content="https://geo-inspector.wiki-power.com/"><link rel="icon" href="/icon.svg"><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"GEO Inspector","applicationCategory":"DeveloperApplication","operatingSystem":"Web browser or Node.js 22+","url":"https://geo-inspector.wiki-power.com/","description":"Local-first evidence-based SEO and GEO technical readiness audit","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isAccessibleForFree":true,"softwareVersion":"0.1.0"}</script></head>
-<body><a class="skip" href="#workspace">Skip to workspace</a>
-<header class="top"><div class="container top-inner"><a class="brand" href="/"><img src="/icon.svg" alt="" width="32" height="32"><span>GEO<span class="word"> Inspector</span></span></a><nav aria-label="Navigation"><a class="active" href="/">Workspace</a><a href="/guide">Guide</a><a href="/methodology">Methodology</a></nav><div class="nav-end"><a class="locale" href="/zh">中文</a><a class="repo-link" href="https://github.com/linyuxuanlin/geo-inspector">GitHub ↗</a></div></div></header>
-<main id="workspace" class="container">
-<section class="intro"><div><p class="kicker"><span class="status-dot"></span>INDEPENDENT · LOCAL-FIRST</p><h1>Know what search can see.</h1><p class="lede">Inspect the technical signals that make your site discoverable. See each finding, its evidence, and what to check next.</p></div><div class="intro-note"><span class="tag">Evidence, not estimates</span><p>Readiness checks are not search rankings or verified AI citations.</p></div></section>
-<section class="workbench" aria-label="Audit workspace">
-<aside class="source-panel"><div class="panel-head"><div><span class="eyebrow">01 / SOURCE</span><h2>Your website</h2></div><span class="pill"><span class="status-dot"></span>Offline</span></div>
-<form id="audit-form" novalidate>
-<label class="label" for="url">Page URL <span>identity only</span></label><div class="url-input"><span>↗</span><input id="url" type="url" placeholder="https://example.com/" required autocomplete="off"></div>
-<p class="hint">This browser does not retrieve the URL. Add HTML below.</p>
-<div class="artifact-head"><label class="label">Source artifacts</label><span id="art-count" class="tiny">0 / 4</span></div>
-<div class="tabs" role="tablist" aria-label="Source type"><button type="button" role="tab" aria-selected="true" data-tab="html" id="tab-html" aria-controls="artifact-html">HTML<span class="required"> *</span></button><button type="button" role="tab" aria-selected="false" data-tab="robots" id="tab-robots" aria-controls="artifact-robots">Robots</button><button type="button" role="tab" aria-selected="false" data-tab="sitemap" id="tab-sitemap" aria-controls="artifact-sitemap">Sitemap</button><button type="button" role="tab" aria-selected="false" data-tab="llms" id="tab-llms" aria-controls="artifact-llms">llms.txt</button></div>
-<div role="tabpanel" id="artifact-html" aria-labelledby="tab-html" class="artifact" ><label class="sr" for="html">HTML</label><textarea id="html" spellcheck="false" placeholder="Paste the source text here…" rows="7"></textarea><div class="artifact-footer"><label class="file-action" for="file-html"><span>↑</span>Choose file</label><input class="sr" id="file-html" type="file" accept=".txt,.html,.htm,.xml,text/plain,text/html,application/xml"><span class="tiny" id="size-html">0 B / 2 MB</span><button type="button" class="text-button clear" data-clear="html">Clear</button></div></div><div role="tabpanel" id="artifact-robots" aria-labelledby="tab-robots" class="artifact" hidden><label class="sr" for="robots">robots.txt</label><textarea id="robots" spellcheck="false" placeholder="Paste the source text here…" rows="7"></textarea><div class="artifact-footer"><label class="file-action" for="file-robots"><span>↑</span>Choose file</label><input class="sr" id="file-robots" type="file" accept=".txt,.html,.htm,.xml,text/plain,text/html,application/xml"><span class="tiny" id="size-robots">0 B / 2 MB</span><button type="button" class="text-button clear" data-clear="robots">Clear</button></div></div><div role="tabpanel" id="artifact-sitemap" aria-labelledby="tab-sitemap" class="artifact" hidden><label class="sr" for="sitemap">Sitemap XML</label><textarea id="sitemap" spellcheck="false" placeholder="Paste the source text here…" rows="7"></textarea><div class="artifact-footer"><label class="file-action" for="file-sitemap"><span>↑</span>Choose file</label><input class="sr" id="file-sitemap" type="file" accept=".txt,.html,.htm,.xml,text/plain,text/html,application/xml"><span class="tiny" id="size-sitemap">0 B / 2 MB</span><button type="button" class="text-button clear" data-clear="sitemap">Clear</button></div></div><div role="tabpanel" id="artifact-llms" aria-labelledby="tab-llms" class="artifact" hidden><label class="sr" for="llms">llms.txt</label><textarea id="llms" spellcheck="false" placeholder="Paste the source text here…" rows="7"></textarea><div class="artifact-footer"><label class="file-action" for="file-llms"><span>↑</span>Choose file</label><input class="sr" id="file-llms" type="file" accept=".txt,.html,.htm,.xml,text/plain,text/html,application/xml"><span class="tiny" id="size-llms">0 B / 2 MB</span><button type="button" class="text-button clear" data-clear="llms">Clear</button></div></div>
-<div class="actions"><button class="primary" id="run" type="submit">Run audit <span>→</span></button><button class="secondary" id="sample" type="button">Try example</button></div><button class="text-button reset" type="button" id="reset">Reset workspace</button><p id="input-status" class="status" role="status" aria-live="polite"></p>
-</form><div class="local-note"><span class="lock-icon">◇</span><div><strong>Files stay here</strong><p>No upload endpoint. Prefer live URL audit? Use the local CLI.</p><a href="/guide#cli">CLI and MCP instructions →</a></div></div></aside>
-<section class="report-panel" aria-labelledby="report-title"><div class="panel-head"><div><span class="eyebrow">02 / REPORT</span><h2 id="report-title">Readiness report</h2></div><div id="report-actions" class="export-actions" hidden><button id="copy-report" class="small-action">Copy</button><button id="export-json" class="small-action">JSON ↓</button><button id="export-md" class="small-action">MD ↓</button></div></div>
-<div id="empty" class="empty-state"><div class="empty-graphic" aria-hidden="true"><div class="doc"><div></div><i></i><i></i><i></i></div><div class="connector"></div><div class="mini-findings"><div><b></b><i></i></div><div><b></b><i></i></div><div><b></b><i></i></div></div></div><h3>Make evidence visible.</h3><p>Provide source artifacts or try the original synthetic example to explore the report. No results are invented in the empty state.</p><div class="empty-tags"><span>Canonical</span><span>Robots</span><span>JSON-LD</span><span>Sitemap</span></div></div>
-<div id="report" hidden><div id="report-context" class="report-context"></div><div id="counts" class="count-grid"></div><p class="report-note">Counts of observed checks, not an SEO or GEO score. Unknown is not a pass.</p><div class="filters"><label class="sr" for="filter">Filter checks</label><select id="filter"><option value="all">All states</option><option value="warning">Warnings</option><option value="missing">Missing</option><option value="unknown">Unknown</option><option value="pass">Pass</option></select><label class="sr" for="search">Search evidence</label><input id="search" type="search" placeholder="Search findings…"><span id="finding-count" class="tiny"></span></div><div id="findings"></div><details id="limitation"><summary>Audit limitations</summary><ul id="limitations"></ul></details></div>
-</section></section>
-<section class="observation"><div class="observe-intro"><p class="eyebrow">03 / OBSERVATION</p><h2>Actual AI responses are separate evidence.</h2><p>Paste a response you observed, with its model, question and date. Literal URLs and user-reported citations are recorded separately. Nothing is inferred from the readiness report.</p></div><form id="observation-form"><div class="obs-row"><label>Model<input id="model" placeholder="e.g. a model you used"></label><label>Date observed<input id="date" type="date"></label></div><label>Exact question<input id="question" placeholder="What did you ask?"></label><label>Observed answer<textarea id="answer" rows="4" placeholder="Paste the response…"></textarea></label><label>Explicit citation URLs (optional, one per line)<textarea id="citations" rows="2"></textarea></label><div class="obs-actions"><button id="add-observation" class="secondary" type="submit">Add evidence</button><span id="obs-status" role="status" class="status"></span></div></form><div id="observations" class="observations"></div></section>
-<section class="learn"><div><p class="eyebrow">METHOD</p><h2>A technical audit. Not a visibility meter.</h2><p>This tool parses source HTML and supporting files. It flags observable directives and missing artifacts without claiming how search engines or models will use them.</p></div><div class="learn-links"><a href="/guide"><strong>How to run an audit</strong><span>Local browser, CLI, and MCP →</span></a><a href="/methodology"><strong>Evidence and limitations</strong><span>Exactly what is measured →</span></a></div></section>
-</main><footer><div class="container footer-inner"><span><strong>GEO Inspector</strong> / Open-source MIT</span><div><a href="/privacy">Privacy</a><a href="/llms.txt">llms.txt</a><a href="/ai-tool.json">Tool spec</a><a href="https://github.com/linyuxuanlin/geo-inspector">GitHub ↗</a></div></div></footer><script type="module" src="/src/app.mjs"></script>
-</body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="x-dns-prefetch-control" content="off" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>GEO Inspector | evidence-first SEO & AI search audit</title>
+    <meta
+      name="description"
+      content="Audit HTML, canonical URLs, robots.txt, sitemap and llms.txt locally. Review source evidence and export prioritized technical checks."
+    />
+    <link rel="canonical" href="https://geo-inspector.wiki-power.com/" />
+    <link rel="alternate" hreflang="en" href="https://geo-inspector.wiki-power.com/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://geo-inspector.wiki-power.com/zh" />
+    <meta property="og:title" content="GEO Inspector | evidence-first SEO & AI search audit" />
+    <meta
+      property="og:description"
+      content="Audit HTML, canonical URLs, robots.txt, sitemap and llms.txt locally. Review source evidence and export prioritized technical checks."
+    />
+    <meta property="og:url" content="https://geo-inspector.wiki-power.com/" />
+    <link rel="icon" href="/icon.svg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "GEO Inspector",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Web browser or Node.js 22+",
+        "url": "https://geo-inspector.wiki-power.com/",
+        "description": "Local-first evidence-based SEO and GEO technical readiness audit",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "isAccessibleForFree": true,
+        "softwareVersion": "0.1.0"
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#workspace">Skip to workspace</a>
+    <header class="top">
+      <div class="container bar">
+        <a class="brand" href="/"><img src="/icon.svg" alt="" width="32" height="32" />GEO Inspector</a>
+        <nav aria-label="Navigation">
+          <a aria-current="page" href="/">Workspace</a><a href="/guide">Guide</a
+          ><a href="/methodology">Methodology</a>
+        </nav>
+        <div class="nav-end">
+          <a href="/zh"><i data-icon="globe"></i>中文</a
+          ><a class="repo" href="https://github.com/linyuxuanlin/geo-inspector"
+            >GitHub<i data-icon="outside"></i
+          ></a>
+        </div>
+      </div>
+    </header>
+    <main id="workspace" class="container">
+      <div class="intro">
+        <div>
+          <h1>Site audit</h1>
+          <p>Check search and AI crawler readiness using saved page sources.</p>
+        </div>
+        <a class="jump" href="#manual"
+          ><i data-icon="observe"></i>AI observations<span id="obs-count">0</span></a
+        >
+      </div>
+      <div class="workbench">
+        <aside id="source" class="source-panel">
+          <div class="panel-head">
+            <h2><i data-icon="files"></i>Audit source</h2>
+            <button class="plain" id="reset" type="button" title="Reset sources, report and observations">
+              <i data-icon="reset"></i>Reset
+            </button>
+          </div>
+          <form id="audit-form" novalidate autocomplete="off">
+            <label class="label" for="url">Page URL <span>Required</span></label>
+            <div class="url-input">
+              <i data-icon="link"></i
+              ><input
+                id="url"
+                type="url"
+                placeholder="https://example.com/"
+                required
+                aria-describedby="url-hint"
+                spellcheck="false"
+              />
+            </div>
+            <p class="hint" id="url-hint">Used to resolve links and check page references. Never fetched automatically.</p>
+            <div class="artifact-head"><strong>Source files</strong><span id="art-count"></span></div>
+            <p class="hint source-requirement">HTML required; supporting files optional.</p>
+            <div class="tabs" role="tablist" aria-label="Source type">
+              <button
+                type="button"
+                role="tab"
+                aria-selected="true"
+                data-tab="html"
+                id="tab-html"
+                aria-controls="artifact-html"
+              >
+                HTML *</button
+              ><button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-tab="robots"
+                id="tab-robots"
+                aria-controls="artifact-robots"
+              >
+                Robots</button
+              ><button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-tab="sitemap"
+                id="tab-sitemap"
+                aria-controls="artifact-sitemap"
+              >
+                Sitemap</button
+              ><button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-tab="llms"
+                id="tab-llms"
+                aria-controls="artifact-llms"
+              >
+                llms.txt
+              </button>
+            </div>
+
+            <div role="tabpanel" id="artifact-html" aria-labelledby="tab-html" class="artifact">
+              <label class="sr" for="html">HTML</label>
+              <textarea
+                id="html"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder="Paste page HTML here or drop a file"
+                rows="7"
+                required
+              ></textarea>
+              <div class="artifact-footer">
+                <label class="file-action"
+                  ><i data-icon="upload"></i>Choose file<input
+                    class="sr"
+                    id="file-html"
+                    type="file"
+                    accept=".txt,.html,.htm,.xml,.md,text/plain,text/html,application/xml"
+                /></label>
+                <span class="tiny" id="size-html">0 B / 2 MB</span>
+                <button type="button" class="plain clear" data-clear="html">Clear</button>
+              </div>
+              <p id="name-html" class="file-name" hidden></p>
+            </div>
+            <div role="tabpanel" id="artifact-robots" aria-labelledby="tab-robots" class="artifact" hidden>
+              <label class="sr" for="robots">robots.txt</label>
+              <textarea
+                id="robots"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder="Paste robots.txt or drop a file (optional)"
+                rows="7"
+              ></textarea>
+              <div class="artifact-footer">
+                <label class="file-action"
+                  ><i data-icon="upload"></i>Choose file<input
+                    class="sr"
+                    id="file-robots"
+                    type="file"
+                    accept=".txt,.html,.htm,.xml,.md,text/plain,text/html,application/xml"
+                /></label>
+                <span class="tiny" id="size-robots">0 B / 2 MB</span>
+                <button type="button" class="plain clear" data-clear="robots">Clear</button>
+              </div>
+              <p id="name-robots" class="file-name" hidden></p>
+            </div>
+            <div role="tabpanel" id="artifact-sitemap" aria-labelledby="tab-sitemap" class="artifact" hidden>
+              <label class="sr" for="sitemap">sitemap.xml</label>
+              <textarea
+                id="sitemap"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder="Paste sitemap.xml or drop a file (optional)"
+                rows="7"
+              ></textarea>
+              <div class="artifact-footer">
+                <label class="file-action"
+                  ><i data-icon="upload"></i>Choose file<input
+                    class="sr"
+                    id="file-sitemap"
+                    type="file"
+                    accept=".txt,.html,.htm,.xml,.md,text/plain,text/html,application/xml"
+                /></label>
+                <span class="tiny" id="size-sitemap">0 B / 2 MB</span>
+                <button type="button" class="plain clear" data-clear="sitemap">Clear</button>
+              </div>
+              <p id="name-sitemap" class="file-name" hidden></p>
+            </div>
+            <div role="tabpanel" id="artifact-llms" aria-labelledby="tab-llms" class="artifact" hidden>
+              <label class="sr" for="llms">llms.txt</label>
+              <textarea
+                id="llms"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder="Paste llms.txt or drop a file (optional)"
+                rows="7"
+              ></textarea>
+              <div class="artifact-footer">
+                <label class="file-action"
+                  ><i data-icon="upload"></i>Choose file<input
+                    class="sr"
+                    id="file-llms"
+                    type="file"
+                    accept=".txt,.html,.htm,.xml,.md,text/plain,text/html,application/xml"
+                /></label>
+                <span class="tiny" id="size-llms">0 B / 2 MB</span>
+                <button type="button" class="plain clear" data-clear="llms">Clear</button>
+              </div>
+              <p id="name-llms" class="file-name" hidden></p>
+            </div>
+            <div class="actions">
+              <button class="primary" id="run" type="submit">Run audit<i data-icon="arrow"></i></button>
+              <button id="sample" type="button">Try example</button>
+            </div>
+            <button hidden class="plain" id="return-check" type="button"></button>
+            <p id="input-status" class="status" role="status"></p>
+          </form>
+          <div class="privacy"><i data-icon="lock"></i>Local only. Files stay in this tab.</div>
+          <details class="cli">
+            <summary><i data-icon="terminal"></i>Audit live URLs with CLI or MCP</summary>
+            <div>
+              <p>After setup, replace the example with a public HTTPS URL and run locally.</p>
+              <code id="command">node bin/geo-inspector.mjs https://example.com/</code>
+              <div>
+                <button type="button" class="plain" id="copy-command">
+                  <i data-icon="copy"></i>Copy command</button
+                ><a href="/guide#cli">Setup guide</a><a href="/guide#mcp">MCP</a>
+              </div>
+              <p class="status" role="status" id="cli-status"></p>
+            </div>
+          </details>
+        </aside>
+        <section class="report-panel" id="results" aria-labelledby="report-title">
+          <div class="panel-head">
+            <h2 id="report-title" tabindex="-1"><i data-icon="report"></i>Audit report</h2>
+            <div id="report-actions" hidden>
+              <button id="copy-report" title="Copy full Markdown report"><i data-icon="copy"></i>Copy</button>
+              <button id="export-json"><i data-icon="download"></i>JSON</button>
+              <button id="export-md"><i data-icon="download"></i>MD</button>
+            </div>
+          </div>
+          <p id="copy-status" class="status" role="status"></p>
+          <div id="empty">
+            <div class="waiting">
+              <img src="/inspection.svg" alt="" width="500" height="160" />
+              <h3>Ready to inspect</h3>
+              <p>Run an audit to see prioritized findings, source evidence and next steps.</p>
+              <button type="button" id="preview" class="plain">
+                <i data-icon="demo"></i>Open synthetic example<i data-icon="arrow"></i>
+              </button>
+            </div>
+            <div class="scope">
+              <h3>What gets checked</h3>
+              <ul>
+                <li>
+                  <i data-icon="compass"></i>
+                  <div>
+                    <strong>Indexing</strong>
+                    <p>Robots directives, canonical URL and HTTP evidence</p>
+                  </div>
+                </li>
+                <li>
+                  <i data-icon="code"></i>
+                  <div>
+                    <strong>Page content</strong>
+                    <p>Title, description, headings, links and JSON-LD</p>
+                  </div>
+                </li>
+                <li>
+                  <i data-icon="globe"></i>
+                  <div>
+                    <strong>Crawler access</strong>
+                    <p>Search, AI search and training rules in robots.txt</p>
+                  </div>
+                </li>
+                <li>
+                  <i data-icon="branch"></i>
+                  <div>
+                    <strong>Discovery files</strong>
+                    <p>Sitemap structure, page inclusion and optional llms.txt</p>
+                  </div>
+                </li>
+              </ul>
+              <p class="note">Technical checks cannot confirm rankings, indexing or AI citations.</p>
+            </div>
+          </div>
+          <div id="report" hidden>
+            <div class="overview">
+              <div id="report-context"></div>
+              <div id="counts" aria-label="Filter by check state"></div>
+              <p class="note">
+                Check counts only. Rankings and AI citations are unverified. Unknown means evidence is
+                insufficient.
+              </p>
+            </div>
+            <div class="filters">
+              <label class="search"
+                ><i data-icon="search"></i><span class="sr">Search checks and evidence</span
+                ><input id="search" type="search" placeholder="Search findings…"
+              /></label>
+              <select id="filter" aria-label="State">
+                <option value="all">All states</option>
+                <option value="warning">Warning</option>
+                <option value="missing">Missing</option>
+                <option value="unknown">Unknown</option>
+                <option value="pass">Pass</option>
+              </select>
+              <select id="priority" aria-label="Priority">
+                <option value="all">All priorities</option>
+                <option value="critical">Critical</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="info">Info</option>
+              </select>
+              <select id="group" aria-label="Area">
+                <option value="all">All areas</option>
+                <option value="indexing">Indexing</option>
+                <option value="content">Content</option>
+                <option value="crawlers">Crawlers</option>
+                <option value="discovery">Discovery</option>
+              </select>
+              <span id="finding-count" role="status"></span>
+            </div>
+            <div class="columns" aria-hidden="true">
+              <span>Check</span><span>Source</span><span>Priority</span><span>State</span>
+            </div>
+            <div id="findings"></div>
+            <details id="limitation">
+              <summary>Audit limitations</summary>
+              <ul id="limitations"></ul>
+            </details>
+            <a class="back" href="#source">Back to source</a>
+          </div>
+        </section>
+      </div>
+      <section id="manual" class="observation">
+        <div class="observe-intro">
+          <h2><i data-icon="observe"></i>AI observations</h2>
+          <p>
+            Record an answer you saw. URLs in the text and citations you report are listed separately. Neither
+            is independently verified.
+          </p>
+          <p>Observations are included in report exports and never change the checks.</p>
+          <a href="#results">Back to report ↑</a>
+        </div>
+        <form id="observation-form" autocomplete="off">
+          <div class="obs-row">
+            <label>Model<input id="model" required placeholder="Model name" /></label
+            ><label>Date observed<input id="date" type="date" required /></label>
+          </div>
+          <label
+            >Exact question<input id="question" required placeholder="e.g. Which tools can audit a site?"
+          /></label>
+          <label
+            >Observed answer<textarea
+              id="answer"
+              required
+              rows="3"
+              placeholder="Paste the response…"
+            ></textarea>
+          </label>
+          <label
+            >Reported citation URLs (optional, one per line)<textarea id="citations" rows="2"></textarea>
+          </label>
+          <div class="obs-actions">
+            <button id="add-observation" type="submit">Add observation</button
+            ><span id="obs-status" role="status" class="status"></span>
+          </div>
+        </form>
+        <div id="observations"></div>
+      </section>
+    </main>
+    <footer class="container">
+      <strong>GEO Inspector · MIT</strong><a href="/guide">Guide</a><a href="/methodology">Methodology</a
+      ><a href="/privacy">Privacy</a><a href="/llms.txt">llms.txt</a><a href="/ai-tool.json">Tool spec</a
+      ><a href="https://github.com/linyuxuanlin/geo-inspector">GitHub ↗</a>
+    </footer>
+    <script type="module" src="/src/app.mjs"></script>
+  </body>
+</html>

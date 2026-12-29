@@ -4,6 +4,12 @@
 
 Evidence-first technical readiness checks for discoverability by search engines and AI search assistants. Audit source HTML, indexing and crawler directives, canonical URLs, structured-data syntax, links, sitemaps, and optional llms.txt. Every finding carries a source and concrete observation. **No fabricated ranking, AI visibility score, traffic or citation.**
 
+## Browser workflow
+
+Add the page URL and its HTML, then optionally add robots.txt, sitemap.xml and llms.txt. Use **Try example** to inspect a synthetic report. The browser groups warnings and missing elements first, ordered by priority. Filter by state, priority and area, then expand a row to review the evidence. Numbered HTML excerpts link back to the source editor. Changing a source invalidates the report.
+
+Copy and both downloads include all checks, even when the list is filtered. Manual AI observations stay separate from check counts and persist across audits in the same tab. Remove individual observations or reset the workspace to clear them. Review the full response text in JSON before sharing.
+
 ## Local command line
 
 Node.js 22 and npm. In the project directory:
