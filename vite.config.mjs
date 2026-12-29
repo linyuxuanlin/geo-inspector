@@ -1,2 +1,2 @@
 import {defineConfig} from 'vite';
-export default defineConfig({build:{lib:{entry:'src/offline.mjs',formats:['es'],fileName:'geo-inspector-offline'}}});
+export default defineConfig({build:{rollupOptions:{input:['index.html','zh.html']}}});

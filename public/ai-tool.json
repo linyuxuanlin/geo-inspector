@@ -1,1 +1,66 @@
-{"name":"geo-inspector","version":"0.1.0","description":"Evidence-based SEO and GEO readiness audit, not a ranking or AI visibility score.","interfaces":{"local-cli":{"command":"node bin/geo-inspector.mjs https://your-public-host.com/","offline":"node bin/geo-inspector.mjs https://your-public-host.com/ --html page.html --robots robots.txt --sitemap sitemap.xml --llms llms.txt","outputs":["json","md"]},"mcp":{"transport":"stdio","command":"node","args":["bin/mcp.mjs"],"tools":[{"name":"audit_public_https","input":{"url":"public HTTPS URL"}},{"name":"audit_offline_artifacts","input":{"url":"source identity URL","html":"local HTML text","robots":"optional local robots text","sitemap":"optional local sitemap XML","llms":"optional local llms text"}}]},"browser":{"module":"geo-inspector-offline.js","exports":["auditOffline","readOfflineFile","markdown"],"network":"none"}},"evidence":["HTML and response headers","robots.txt access estimate","sitemap XML structure","optional llms.txt","user-supplied model observation, separately labeled"],"limitations":["No actual rankings, indexing, traffic or verified AI citations","No recursive crawl","No JavaScript execution","No hosted fetch API"],"privacy":"Public HTTPS retrieval by local CLI only, offline artifacts stay on the user's computer."}
+{
+  "name": "geo-inspector",
+  "version": "0.1.0",
+  "description": "Evidence-based SEO and GEO readiness audit, not a ranking or AI visibility score.",
+  "interfaces": {
+    "local-cli": {
+      "command": "node bin/geo-inspector.mjs https://your-public-host.com/",
+      "offline": "node bin/geo-inspector.mjs https://your-public-host.com/ --html page.html --robots robots.txt --sitemap sitemap.xml --llms llms.txt",
+      "outputs": [
+        "json",
+        "md"
+      ]
+    },
+    "mcp": {
+      "transport": "stdio",
+      "command": "node",
+      "args": [
+        "bin/mcp.mjs"
+      ],
+      "tools": [
+        {
+          "name": "audit_public_https",
+          "input": {
+            "url": "public HTTPS URL"
+          }
+        },
+        {
+          "name": "audit_offline_artifacts",
+          "input": {
+            "url": "source identity URL",
+            "html": "local HTML text",
+            "robots": "optional local robots text",
+            "sitemap": "optional local sitemap XML",
+            "llms": "optional local llms text"
+          }
+        }
+      ]
+    },
+    "browser": {
+      "module": "Browser workspace; standalone module build via npm run build:core",
+      "exports": [
+        "auditOffline",
+        "readOfflineFile",
+        "markdown"
+      ],
+      "network": "none"
+    }
+  },
+  "evidence": [
+    "HTML and response headers",
+    "robots.txt access estimate",
+    "sitemap XML structure",
+    "optional llms.txt",
+    "user-supplied model observation, separately labeled"
+  ],
+  "limitations": [
+    "No actual rankings, indexing, traffic or verified AI citations",
+    "No recursive crawl",
+    "No JavaScript execution",
+    "No hosted fetch API"
+  ],
+  "privacy": "Public HTTPS retrieval by local CLI only, offline artifacts stay on the user's computer.",
+  "homepage": "https://geo-inspector.wiki-power.com/",
+  "source": "https://github.com/linyuxuanlin/geo-inspector",
+  "license": "MIT"
+}

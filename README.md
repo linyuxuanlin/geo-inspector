@@ -1,5 +1,7 @@
 # GEO Inspector
 
+[Open the offline workspace](https://geo-inspector.wiki-power.com/) · [中文](https://geo-inspector.wiki-power.com/zh) · [Guide](https://geo-inspector.wiki-power.com/guide) · [Methodology](https://geo-inspector.wiki-power.com/methodology)
+
 Evidence-first technical readiness checks for discoverability by search engines and AI search assistants. Audit source HTML, indexing and crawler directives, canonical URLs, structured-data syntax, links, sitemaps, and optional llms.txt. Every finding carries a source and concrete observation. **No fabricated ranking, AI visibility score, traffic or citation.**
 
 ## Local command line
@@ -23,13 +25,13 @@ node bin/geo-inspector.mjs https://your-public-host.com/ \
 
 Only the HTML is required. Missing artifacts are unknown rather than fabricated. HTTP status and response headers cannot be verified from offline HTML; noindex in provided HTML can still be observed. JSON or Markdown output can be saved to a new file (no overwrite).
 
-## Browser core
+## Browser application and core
 
 ```sh
 npm run build:core
 ```
 
-The standalone ES module dist/geo-inspector-offline.js can be served as a static asset. Import auditOffline, readOfflineFile and markdown. The offline interface never fetches the source URL. Each artifact is limited to 2 MB; use local files or pasted text. Do not load uploaded HTML into an iframe or inject it into a DOM: the core parses it as inert data and UI should use textContent.
+Use npm run dev for development, npm run build for the static web app deployed from dist/. The standalone ES module dist-core/geo-inspector-offline.js can be served as a static asset. Import auditOffline, readOfflineFile and markdown. The offline interface never fetches the source URL. Each artifact is limited to 2 MB; use local files or pasted text. Do not load uploaded HTML into an iframe or inject it into a DOM: the core parses it as inert data and UI should use textContent.
 
 ## Local MCP
 

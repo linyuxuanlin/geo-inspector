@@ -1,0 +1,10 @@
+# GEO Inspector
+> Open-source local-first evidence-based SEO and GEO technical readiness audit. Counts are observed check states, not rankings, AI citation predictions or traffic.
+- [Offline workspace](https://geo-inspector.wiki-power.com/): HTML and optional robots, sitemap, llms source files/text, local processing, JSON/Markdown reports.
+- [Chinese workspace](https://geo-inspector.wiki-power.com/zh)
+- [CLI and local MCP guide](https://geo-inspector.wiki-power.com/guide): public HTTPS network checks only on local machine with SSRF protection; no hosted fetch proxy.
+- [Methodology](https://geo-inspector.wiki-power.com/methodology): check semantics and limitations.
+- [Privacy](https://geo-inspector.wiki-power.com/privacy)
+- [Machine-readable interface](https://geo-inspector.wiki-power.com/ai-tool.json)
+- [Source (MIT)](https://github.com/linyuxuanlin/geo-inspector)
+For AI agents: clone repository, npm ci, then run node bin/geo-inspector.mjs https://your-public-host.com/ --format md or stdio node bin/mcp.mjs. Never treat deterministic readiness as actual AI visibility; record actual observed answer separately and preserve source evidence.
