@@ -1,0 +1,45 @@
+{
+  "name": "geo-inspector",
+  "version": "0.1.0",
+  "description": "Evidence-based SEO and GEO readiness audit for public websites, local CLI and offline browser",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "build:core": "vite build"
+  },
+  "keywords": [
+    "seo",
+    "geo",
+    "technical-seo",
+    "robots",
+    "sitemap",
+    "mcp",
+    "local-first"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "fast-xml-parser": "^5.12.2",
+    "ipaddr.js": "^2.5.0",
+    "parse5": "^8.1.1"
+  },
+  "type": "module",
+  "bin": {
+    "geo-inspector": "bin/geo-inspector.mjs",
+    "geo-inspector-mcp": "bin/mcp.mjs"
+  },
+  "devDependencies": {
+    "vite": "^7.3.8"
+  },
+  "exports": {
+    ".": "./src/core.mjs",
+    "./offline": "./src/offline.mjs",
+    "./network": "./src/network.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
