@@ -7,4 +7,5 @@
 - [Privacy](https://geo-inspector.wiki-power.com/privacy)
 - [Machine-readable interface](https://geo-inspector.wiki-power.com/ai-tool.json)
 - [Source (MIT)](https://github.com/linyuxuanlin/geo-inspector)
-For AI agents: clone repository, npm ci, then run node bin/geo-inspector.mjs https://your-public-host.com/ --format md or stdio node bin/mcp.mjs. Never treat deterministic readiness as actual AI visibility; record actual observed answer separately and preserve source evidence.
+For AI agents, use node bin/geo-inspector.mjs https://example.com/ --html page.html for offline analysis. Supply nonblank HTML. Optional --robots, --sitemap and --llms files require --html. A URL alone now fails. Use node bin/geo-inspector.mjs https://example.com/ --live --format md only for an explicitly authorized public HTTPS request. Never combine --live with local source files. Separate values with spaces.
+Local stdio MCP runs via node bin/mcp.mjs. Use audit_offline_artifacts with url and nonblank html text for offline analysis. Only audit_public_https sends requests and accepts just url. Preserve unknown states and record observed AI answers separately.

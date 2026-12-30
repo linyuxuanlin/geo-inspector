@@ -112,7 +112,7 @@ details[open]>summary::after{transform:rotate(225deg);margin-top:3px}
 .cli summary:hover,#limitation summary:hover{color:var(--accent)}
 .cli>div{padding:0 var(--pad) 14px;color:var(--muted)}
 .cli>div>div{gap:12px;flex-wrap:wrap}
-.cli code{display:block;overflow-wrap:anywhere;font:12px/1.6 var(--mono);background:#22253e;color:white;padding:10px;border-radius:6px;margin:10px 0}
+.cli #command{display:block;overflow-wrap:anywhere;font:12px/1.6 var(--mono);background:#22253e;color:white;padding:10px;border-radius:6px;margin:10px 0}
 .report-panel{container-type:inline-size}
 .report-panel:has(#report[hidden]){align-self:stretch;display:flex;flex-direction:column}
 #empty{display:flex;flex:1;flex-direction:column}

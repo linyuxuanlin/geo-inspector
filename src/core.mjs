@@ -6,6 +6,7 @@ const trim=s=>String(s??'').trim();
 const isHTML=s=>/^\s*(?:<!doctype\s+html|<html\b)/i.test(String(s||''));
 const decodeXML=s=>String(s).replace(/&(?:amp|lt|gt|quot|apos);/g,x=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&apos;':"'"}[x]));
 const lower=s=>trim(s).toLowerCase();
+const pageURL=href=>href.split('#',1)[0];
 const absolute=(s,base)=>{try{return new URL(s,base).href}catch{return null}};
 const text=n=>n?.nodeName==='#text'?n.value:(n?.childNodes||[]).map(text).join('');
 const attrs=n=>Object.fromEntries((n?.attrs||[]).map(a=>[a.name,a.value]));
@@ -58,7 +59,7 @@ function resourceCheck(id,title,r,base,name,fix,priority='medium'){
  return check(id,title,usable(r)?'pass':r.status===404?'missing':'warning',priority,[source('resource',resourceURL(r,base,name),resourceKnown(r)?'HTTP '+r.status:'User-provided content')],fix);
 }
 export function analyze({url,html,headers={},status,robots,sitemap,llms,observations=[]}){
- const base=new URL(url).href;if(!/^https?:/.test(base))throw Error('An HTTP(S) source URL is required.');for(const input of [html,robots?.body,sitemap?.body,llms?.body])if(input!=null&&(typeof input!=='string'||new TextEncoder().encode(input).byteLength>2*1024*1024))throw Error('Text artifact must be at most 2 MB.');const parsed=parse(String(html||'')),nodes=flatten(parsed),by=t=>nodes.filter(n=>n.tagName===t);
+ const base=pageURL(new URL(url).href);if(!/^https?:/.test(base))throw Error('An HTTP(S) source URL is required.');for(const input of [html,robots?.body,sitemap?.body,llms?.body])if(input!=null&&(typeof input!=='string'||new TextEncoder().encode(input).byteLength>2*1024*1024))throw Error('Text artifact must be at most 2 MB.');const parsed=parse(String(html||'')),nodes=flatten(parsed),by=t=>nodes.filter(n=>n.tagName===t);
  const meta=by('meta').map(attrs),links=by('link').map(attrs),getMeta=k=>meta.filter(m=>lower(m.name||m.property||m['http-equiv'])===k).map(m=>m.content||'');
  const title=trim(text(by('title')[0]));const descriptions=getMeta('description');const canon=links.filter(l=>tokens(l.rel).includes('canonical')).map(l=>({raw:l.href||'',resolved:absolute(l.href,base)}));
  const directives=[...getMeta('robots'),...getMeta('googlebot'),...getMeta('bingbot'),...getMeta('oai-searchbot'),...getMeta('perplexitybot')];
@@ -74,7 +75,7 @@ export function analyze({url,html,headers={},status,robots,sitemap,llms,observat
  add('http-status','Page HTTP status',status==null?'unknown':status>=200&&status<300?'pass':'warning','high',status==null?'HTML supplied offline; no HTTP response evidence':'HTTP '+status,'Check request status and redirects with the CLI.','http');
  add('title','Document title',title?'pass':'missing','high',title||'No nonempty <title> found','Write a unique, descriptive title matching page intent.');
  add('description','Meta description',descriptions.some(trim)?'pass':'missing','medium',descriptions.join(' | ')||'No meta description','Add a useful page-specific summary; output snippets remain search-engine decisions.');
- let canonState=!canon.length?'missing':canon.length!==1||!canon[0].raw||!canon[0].resolved||!/^https?:/.test(canon[0].resolved)?'warning':canon[0].resolved!==base?'warning':'pass';
+ let canonState=!canon.length?'missing':canon.length!==1||!canon[0].raw||!canon[0].resolved||!/^https?:/.test(canon[0].resolved)?'warning':pageURL(canon[0].resolved)!==base?'warning':'pass';
  add('canonical','Canonical URL',canonState,'high',canon.length?canon.map(c=>c.raw+' → '+c.resolved).join(' | '):'No canonical link','Use one absolute canonical URL that matches the intended indexable page. Cross-page canonical may be deliberate.');
  add('indexability','Indexing directives',noindex?'warning':status==null?'unknown':'pass',noindex?'critical':'high',[...directives,...xrobots].join(' | ')||'No noindex observed in supplied HTML/headers','Review robots meta and X-Robots-Tag. Remove noindex only if the page should be discoverable. This is not proof of indexing.','directive');
  add('nofollow','Link following directives',nofollow?'warning':'pass','medium',[...directives,...xrobots].join(' | ')||'No global nofollow observed','Review whether global nofollow is intended.','directive');
@@ -107,8 +108,16 @@ export function analyze({url,html,headers={},status,robots,sitemap,llms,observat
  const counts=Object.fromEntries(['pass','warning','missing','unknown'].map(s=>[s,issues.filter(i=>i.state===s).length]));
  return {version:'0.1.0',auditedAt:new Date().toISOString(),url:base,method:'Deterministic checks of supplied or retrieved artifacts, not ranking or AI visibility',counts,findings:issues.sort((a,b)=>P.indexOf(a.priority)-P.indexOf(b.priority)),artifacts:{title,descriptions,canonical:canon,headings,jsonld,robotsRules:robotRules,declaredSitemaps:usable(robots)?parseRobots(robots.body).sitemaps:[],sitemap:map,links:{internal:[...new Set(internal.map(a=>a.resolved))].slice(0,100),external:[...new Set(external.map(a=>a.resolved))].slice(0,100),internalCount:internal.length,externalCount:external.length}},observations:observations.map(importObservation),limitations:['Checks are based only on observed artifacts, not actual search indexing, traffic, engagement, rankings, or model citations.','Robots rules estimate access for named agents, not firewall or bot-management behavior.','HTML is parsed without executing JavaScript; client-rendered content may require user-supplied rendered HTML.','JSON-LD is parsed for syntax and top-level types, not fully validated against schema.org or rich results policies.','No crawling of link targets, sitemap descendants or external APIs.']};
 }
+function validObservationDate(value) {
+ const iso = /^(\d{4}-\d{2}-\d{2})(?:T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-](?:[01]\d|2[0-3]):?[0-5]\d)?)?$/;
+ const match = iso.exec(value);
+ if (!match) return false;
+ // Compare just the calendar part in UTC. Date.parse alone rolls Feb 30 into March.
+ const day = new Date(match[1]);
+ return Number.isFinite(day.getTime()) && day.toISOString().slice(0, 10) === match[1];
+}
 export function importObservation({model,question,date,response='',citations=[]}={}){
- if(!trim(model)||!trim(question)||!/^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(trim(date)))throw Error('Observation requires model, question and ISO date.');
+ if(!trim(model)||!trim(question)||!validObservationDate(trim(date)))throw Error('Observation requires model, question and ISO date.');
  const raw=new Set([...String(response).matchAll(/https?:\/\/[^\s<>"'\])]+/g)].map(x=>x[0].replace(/[.,;!?]+$/,'')));
  const explicit=citations.map(x=>typeof x==='string'?x:x?.url).filter(x=>{try{return ['https:','http:'].includes(new URL(x).protocol)}catch{return false}});
  return {model:trim(model),question:trim(question),date:trim(date),response:String(response),literalResponseURLs:[...raw],userReportedCitations:[...new Set(explicit)],provenance:'User-supplied model observation; citation URLs not independently verified; no inferred ranking or citation.'};

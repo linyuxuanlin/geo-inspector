@@ -22,3 +22,35 @@ test('audit only follows same-origin sitemap hints, resource errors are unknown'
  const urls=[];let f=async u=>{urls.push(u);if(u.endsWith('robots.txt'))return {url:u,status:200,body:'User-agent: *\nSitemap: https://outside.example.com/map.xml\nSitemap: https://a.example.com/my.xml'};if(u.endsWith('my.xml'))throw Error('timeout');if(u.endsWith('llms.txt'))return {url:u,status:404,body:''};return {url:u,status:200,headers:{'content-type':'text/html'},body:'<title>Test</title>'}};
  const r=await auditURL('https://a.example.com/',{fetcher:f});assert.deepEqual(urls,['https://a.example.com/','https://a.example.com/robots.txt','https://a.example.com/my.xml','https://a.example.com/llms.txt']);assert.equal(r.findings.find(x=>x.id==='sitemap').state,'unknown');
 });
+test('DNS validation allows valid ASCII and IDN names with one optional terminal dot', () => {
+ const label = 'a'.repeat(63);
+ const longest = [label, label, label, 'b'.repeat(61)].join('.');
+ for (const host of [longest, longest + '.', 'a.b-c.example.com.', '1.example.com'])
+  assert.equal(validateURL('https://' + host + '/').hostname, host);
+ assert.equal(validateURL('https://bücher.example.com/').hostname, 'xn--bcher-kva.example.com');
+ assert.throws(() => validateURL('https://' + longest + 'x./'));
+});
+
+test('invalid redirect labels stop before a second resolution', async () => {
+ const hosts = [];
+ const fetcher = makeFetcher({
+  resolver: async host => { hosts.push(host); return [{ address: '1.1.1.1', family: 4 }]; },
+  request: async () => ({ status: 302, headers: { location: 'https://localhost../' } })
+ });
+ await assert.rejects(fetcher('https://fixture.example.com/'), /hostname/);
+ assert.deepEqual(hosts, ['fixture.example.com']);
+});
+
+test('lone surrogates are rejected before resolving a URL or redirect target', async () => {
+ const hosts = [];
+ const url = 'https://fixture.example.com/';
+ const fetcher = makeFetcher({
+  resolver: async host => { hosts.push(host); return [{ address: '1.1.1.1', family: 4 }]; },
+  request: async () => ({ status: 302, headers: { location: '/\udfff' } })
+ });
+ await assert.rejects(auditURL(url + '\ud800', { fetcher }), /URL/);
+ assert.deepEqual(hosts, []);
+ await assert.rejects(fetcher(url), /redirect URL/);
+ assert.deepEqual(hosts, ['fixture.example.com']);
+ assert.equal(validateURL(url + '\ud83d\ude00').href, url + '%F0%9F%98%80');
+});

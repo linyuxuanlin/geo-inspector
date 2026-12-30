@@ -47,11 +47,14 @@
           </p>
         </section>
         <section id="cli">
-          <h2>Local command line</h2>
+          <h2>Local command line and MCP</h2>
           <p>
-            The CLI retrieves only the public HTTPS page and selected same-origin standard metadata endpoints;
-            it does not transmit local artifacts to external APIs. No cookies or authorization are forwarded.
-            The remote public server naturally receives a web request when you choose live auditing.
+            Only CLI <code>--live</code> and MCP <code>audit_public_https</code> request the public HTTPS
+            page and its metadata. DNS exposes the hostname and servers see requested paths and queries.
+            Redirects may reach other public hosts. Remove secrets first. The inspector forwards no cookies
+            or authorization headers. CLI <code>--html</code> and MCP <code>audit_offline_artifacts</code>
+            require nonblank HTML and never fall back to network access. Your MCP client sees arguments and
+            results. Review its privacy settings before providing sensitive content.
           </p>
         </section>
         <section id="sharing">

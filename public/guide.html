@@ -73,30 +73,53 @@
         <section id="cli">
           <h2>Local CLI: audit live public HTTPS</h2>
           <p>
-            Use Node.js 22 or later. Clone from GitHub and install dependencies. The CLI fetches the requested
-            HTML and robots, sitemap and llms metadata from public HTTPS, with explicit request and safety
-            limits.
+            <strong>Breaking change.</strong> A URL alone now fails. Use <code>--live</code> only to contact
+            an authorized public HTTPS site. The CLI requests the page, robots.txt, sitemap and llms.txt.
+            Remove secrets from the URL before running. Install with Node.js 22 or later.
           </p>
           <pre>
 git clone https://github.com/linyuxuanlin/geo-inspector.git
 cd geo-inspector
 npm ci
-node bin/geo-inspector.mjs https://your-public-host.com/ \
+node bin/geo-inspector.mjs https://example.com/ --live \
   --format md --output audit.md</pre
           >
-          <p>To audit saved files offline, use this command.</p>
+          <p>For offline use, supply a credential-free HTTP(S) URL and nonblank HTML. The URL is never fetched.
+            The three other source files are optional. Each requires <code>--html</code>.</p>
           <pre>
-node bin/geo-inspector.mjs https://your-public-host.com/ \
-  --html page.html --robots robots.txt \
-  --sitemap sitemap.xml --llms llms.txt</pre
+node bin/geo-inspector.mjs https://example.com/ --html page.html \
+  --robots robots.txt --sitemap sitemap.xml --llms llms.txt</pre
           >
+          <p>Put the URL first. Use each option once and separate values with spaces. Mixing
+            <code>--live</code> with a source file, missing or extra arguments and equals syntax fail before
+            file or network access. Both modes accept <code>--format json</code> (default) or
+            <code>--format md</code>, <code>--output FILE</code> for a new file and
+            <code>--observations FILE</code> for local observations. Use regular UTF-8 input files up to
+            2 MiB each. Supply files directly without symlinks.</p>
+          <p lang="zh-CN">兼容性变更。只传网址的命令会报错。只有明确使用 <code>--live</code> 才会联网请求公开 HTTPS 网址。
+            离线审计需要不含凭据的 HTTP 或 HTTPS 网址和非空白的 <code>--html</code> 文件。
+            其余三个来源文件可选，均需配合 HTML。请勿混用两种模式。网址放在首位，各选项仅用一次，参数用空格分隔。</p>
         </section>
         <section id="mcp">
           <h2>MCP for your local AI agent</h2>
           <p>
-            Configure your MCP client to run the local stdio server. It offers two tools,
-            <code>audit_public_https</code> and <code>audit_offline_artifacts</code>. No keys or paid API.
+            Configure your MCP client to run the local stdio server. <code>audit_public_https</code> sends
+            live requests and accepts only <code>url</code>. <code>audit_offline_artifacts</code> requires
+            <code>url</code> and nonblank <code>html</code> text. It accepts optional <code>robots</code>,
+            <code>sitemap</code> and <code>llms</code> text. Each artifact has a 2 MiB UTF-8 limit.
+            The schema counts characters with <code>maxLength</code>. The server also checks decoded
+            UTF-8 bytes. Both tools reject extra arguments. Send one JSON-RPC object per line, up to
+            8 MiB including JSON escapes and metadata, excluding the final LF or CRLF.
+            Use a string ID or a decimal integer from <code>-9007199254740991</code> to
+            <code>9007199254740991</code>. Numeric IDs cannot contain leading zeros, a plus sign,
+            a decimal point or an exponent. Negative zero is also rejected.
           </p>
+          <p lang="zh-CN"><code>audit_public_https</code> 只接受 <code>url</code>，会联网。
+            <code>audit_offline_artifacts</code> 仅在本地处理，需要 <code>url</code> 和非空白的 <code>html</code> 文本。
+            其他来源也请直接传文本，每份按解码后的 UTF-8 字节计算，最多 2 MiB。两个工具均拒绝额外参数。
+            每行一个 JSON-RPC 对象，整行最多 8 MiB，包含转义和元数据，不计行尾 LF 或 CRLF。
+            请求 ID 可用字符串或规范十进制整数，整数范围为 <code>-9007199254740991</code> 到
+            <code>9007199254740991</code>。数字不能带前导零、正号、小数点或指数，也不能写作 <code>-0</code>。</p>
           <pre>{"command":"node","args":["/absolute/path/to/geo-inspector/bin/mcp.mjs"]}</pre>
           <p>
             Use authorized source files and public URLs only. Ask the agent to cite each observed finding and

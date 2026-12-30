@@ -79,7 +79,8 @@
         <section id="fetch">
           <h2>Network and evidence limitations</h2>
           <p>
-            The local CLI uses public HTTPS only, default port, no URL credentials or IP literals. DNS must
+            CLI <code>--live</code> and MCP <code>audit_public_https</code> use public HTTPS only,
+            default port, no URL credentials or IP literals. DNS must
             resolve exclusively to public addresses; the peer is pinned and redirects are independently
             revalidated. Maximum 2 MB per response, 3 redirects per resource, 10-second request and 45-second
             run limits, with bounded requests and spacing.

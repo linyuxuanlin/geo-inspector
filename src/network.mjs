@@ -2,16 +2,20 @@ import dns from 'node:dns/promises';
 import https from 'node:https';
 import ipaddr from 'ipaddr.js';
 import {analyze,parseRobots} from './core.mjs';
+import {loneSurrogate} from './input.mjs';
 export const LIMITS={maxBytes:2*1024*1024,timeoutMs:10000,dnsTimeoutMs:3000,maxRedirects:3,maxRequests:12,minDelayMs:250,maxRunMs:45000};
 export function validateURL(raw){
+ if(typeof raw==='string'&&loneSurrogate.test(raw))throw Error('Invalid absolute URL');
  let u;try{u=new URL(raw)}catch{throw Error('Invalid absolute URL')}
  if(u.protocol!=='https:')throw Error('Only HTTPS URLs are allowed');
  if(u.username||u.password)throw Error('Credentials in URLs are not allowed');
  if(u.port&&u.port!=='443')throw Error('Only HTTPS default port is allowed');
  const host=u.hostname.toLowerCase().replace(/\.$/,'').replace(/^\[|\]$/g,'');
+ // URL has already converted IDNs to ASCII. Exclude one optional root dot.
+ if(host.length>253)throw Error('Invalid public hostname');
  if(ipaddr.isValid(host))throw Error('IP-literal hostnames are not supported');
+ if(host.split('.').some(label=>!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label)))throw Error('Invalid public hostname');
  if(!host.includes('.')||/(?:^|\.)(?:localhost|local|internal|invalid|test|example|onion|lan|home\.arpa)$/.test(host))throw Error('Only public DNS hostnames are allowed');
- if(!/^[a-z0-9.-]+$/.test(host)||host.includes('..'))throw Error('Invalid public hostname');
  u.hash='';return u;
 }
 export function isPublicAddress(address){
@@ -59,6 +63,7 @@ export function makeFetcher({resolver=dns.lookup,request=requestPinned,now=Date.
    const response=await request(u,addresses,{maxBytes:LIMITS.maxBytes,timeoutMs:Math.min(LIMITS.timeoutMs,remaining)});
    if([301,302,303,307,308].includes(response.status)){
     const location=response.headers.location;if(typeof location!=='string')throw Error('Redirect missing location');
+    if(loneSurrogate.test(location))throw Error('Invalid redirect URL');
     if(i===LIMITS.maxRedirects)throw Error('Too many redirects');
     const next=validateURL(new URL(location,u).href);redirects.push({from:u.href,to:next.href,status:response.status});u=next;continue;
    }

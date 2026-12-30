@@ -1,12 +1,12 @@
 import './style.css';
-import { auditOffline, readOfflineFile, markdown } from './offline.mjs';
+import { htmlContent } from './input.mjs';
+import { artifactKeys as keys, auditOffline, readOfflineFile, markdown, MAX_BYTES as max, validateSourceURL } from './offline.mjs';
 import { importObservation } from './core.mjs';
 import { icon } from './icons.mjs';
 import { area, artifact, reviewOrder, htmlExcerpts } from './evidence.mjs';
 const $ = (id) => document.getElementById(id),
   zh = document.documentElement.lang === 'zh-CN',
-  t = (e, c) => (zh ? c : e),
-  keys = ['html', 'robots', 'sitemap', 'llms'];
+  t = (e, c) => (zh ? c : e);
 const labels = {
   pass: t('Pass', '通过'),
   warning: t('Warning', '警告'),
@@ -73,7 +73,6 @@ const sourceLabel = {
   http: 'HTTP'
 };
 const enc = new TextEncoder();
-const max = 2 * 1024 * 1024;
 const names = {},
   pending = {},
   sampleKeys = new Set();
@@ -170,23 +169,33 @@ document.querySelectorAll('[data-tab]').forEach((x) => {
     }
   };
 });
-async function loadFile(k, file) {
-  if (!file) return;
+const htmlError = t(
+  'Supply HTML without NUL characters and with content beyond whitespace and "<".',
+  'HTML 不能含有 NUL 字符，也不能只包含空白或小于号。'
+);
+async function loadFiles(k, files) {
+  if (!files.length) return;
+  // Retire the previous source and exports before validation or any async read.
+  $(k).value = '';
+  changed(k);
+  if (files.length !== 1)
+    return status(t('Choose one file per tab.', '每个标签页请选择一个文件。'), true);
+  const file = files[0];
   const token = (pending[k] = Symbol());
   syncRunButton();
-  revision++;
   try {
     const text = await readOfflineFile(file);
     if (pending[k] !== token) return;
+    if (!text.trim()) return status(t('This file is empty. Choose another file.', '文件为空，请重新选择。'), true);
+    if (k === 'html' && !htmlContent.test(text)) return status(htmlError, true);
     $(k).value = text;
     changed(k, file.name);
-    if (!text.trim()) status(t('This file is empty. Choose another file.', '文件为空，请重新选择。'), true);
   } catch (e) {
     if (pending[k] === token)
       status(
         file.size > max
           ? t('File too large. Choose a file up to 2 MB.', '请选择不超过 2 MB 的文件。')
-          : t('Cannot read this file. Try another.', '读取失败，请重试。'),
+          : t('Cannot read this file. Choose a UTF-8 file.', '读取失败，请选择 UTF-8 文件。'),
         true
       );
   } finally {
@@ -197,7 +206,7 @@ async function loadFile(k, file) {
 for (const k of keys) {
   $(k).addEventListener('input', () => changed(k));
   $('file-' + k).onchange = (e) => {
-    loadFile(k, e.target.files[0]);
+    loadFiles(k, e.target.files);
     e.target.value = '';
   };
   const box = $('artifact-' + k);
@@ -212,9 +221,7 @@ for (const k of keys) {
     box.classList.remove('drag');
     if (!e.dataTransfer.files.length) return;
     e.preventDefault();
-    if (e.dataTransfer.files.length !== 1)
-      return status(t('Choose one file per tab.', '每个标签页请选择一个文件。'), true);
-    loadFile(k, e.dataTransfer.files[0]);
+    loadFiles(k, e.dataTransfer.files);
   };
 }
 $('url').oninput = () => changed('url');
@@ -255,8 +262,7 @@ $('reset').onclick = () => {
 };
 function safeURL(raw) {
   try {
-    const u = new URL(raw);
-    if (['http:', 'https:'].includes(u.protocol) && !u.username && !u.password) return u;
+    return validateSourceURL(raw);
   } catch {}
 }
 function provenance() {
@@ -277,14 +283,14 @@ function run() {
     );
   }
   const invalid = keys.find((k) => enc.encode($(k).value).length > max);
-  if (invalid || !$('html').value.trim()) {
+  if (invalid || !htmlContent.test($('html').value)) {
     const k = invalid || 'html';
     selectTab(k);
     $(k).focus();
     return status(
       invalid
         ? sourceLabel[k] + t(' exceeds 2 MB.', ' 超过 2 MB。')
-        : t('Paste or import HTML to run an audit.', '请粘贴或导入 HTML。'),
+        : $('html').value.trim() ? htmlError : t('Paste or import HTML to run an audit.', '请粘贴或导入 HTML。'),
       true
     );
   }

@@ -222,8 +222,9 @@
           <details class="cli">
             <summary><i data-icon="terminal"></i>通过 CLI 或 MCP 审计在线网址</summary>
             <div>
-              <p>完成安装后，将示例替换为公开的 HTTPS 网址，在本地执行。</p>
-              <code id="command">node bin/geo-inspector.mjs https://example.com/</code>
+              <p>请换成获准访问的公开 HTTPS 网址。<code>--live</code> 会发送网络请求。
+                离线审计时请将该参数换成 <code>--html page.html</code>。</p>
+              <code id="command">node bin/geo-inspector.mjs https://example.com/ --live</code>
               <div>
                 <button type="button" class="plain" id="copy-command"><i data-icon="copy"></i>复制命令</button
                 ><a href="/guide#cli">安装指南</a><a href="/guide#mcp">MCP</a>

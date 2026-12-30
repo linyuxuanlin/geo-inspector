@@ -4,8 +4,10 @@
   "description": "Evidence-based SEO and GEO readiness audit, not a ranking or AI visibility score.",
   "interfaces": {
     "local-cli": {
-      "command": "node bin/geo-inspector.mjs https://your-public-host.com/",
-      "offline": "node bin/geo-inspector.mjs https://your-public-host.com/ --html page.html --robots robots.txt --sitemap sitemap.xml --llms llms.txt",
+      "command": "node bin/geo-inspector.mjs https://example.com/ --live",
+      "offline": "node bin/geo-inspector.mjs https://example.com/ --html page.html --robots robots.txt --sitemap sitemap.xml --llms llms.txt",
+      "usage": "URL first, then exactly one of --live or --html FILE. A URL alone now fails. Only --live sends requests. All source files require --html and are incompatible with --live. Use each option once with space-separated values.",
+      "sharedOptions": ["--format json|md", "--output FILE", "--observations FILE"],
       "outputs": [
         "json",
         "md"
@@ -13,6 +15,9 @@
     },
     "mcp": {
       "transport": "stdio",
+      "framing": "One UTF-8 JSON-RPC object per LF or CRLF. Request size excludes the delimiter.",
+      "requestId": "String or canonical decimal integer from -9007199254740991 through 9007199254740991. No leading zeros, plus sign, -0, fractions or exponents. Notifications never invoke tools.",
+      "maxRequestBytes": 8388608,
       "command": "node",
       "args": [
         "bin/mcp.mjs"
@@ -20,15 +25,22 @@
       "tools": [
         {
           "name": "audit_public_https",
+          "network": "live public HTTPS requests",
+          "required": ["url"],
+          "additionalProperties": false,
           "input": {
             "url": "public HTTPS URL"
           }
         },
         {
           "name": "audit_offline_artifacts",
+          "network": "none",
+          "required": ["url", "html"],
+          "additionalProperties": false,
+          "maxBytesPerArtifact": 2097152,
           "input": {
-            "url": "source identity URL",
-            "html": "local HTML text",
+            "url": "absolute HTTP(S) source identity URL without credentials",
+            "html": "required HTML text without NUL and with content beyond whitespace and <",
             "robots": "optional local robots text",
             "sitemap": "optional local sitemap XML",
             "llms": "optional local llms text"
@@ -41,7 +53,10 @@
       "exports": [
         "auditOffline",
         "readOfflineFile",
-        "markdown"
+        "markdown",
+        "MAX_BYTES",
+        "artifactKeys",
+        "validateSourceURL"
       ],
       "network": "none"
     }
@@ -59,7 +74,7 @@
     "No JavaScript execution",
     "No hosted fetch API"
   ],
-  "privacy": "Public HTTPS retrieval by local CLI only, offline artifacts stay on the user's computer.",
+  "privacy": "Only CLI --live and MCP audit_public_https request the target. Offline audits never fetch the supplied URL. The MCP client sees tool inputs and reports.",
   "homepage": "https://geo-inspector.wiki-power.com/",
   "source": "https://github.com/linyuxuanlin/geo-inspector",
   "license": "MIT"

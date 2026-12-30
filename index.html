@@ -225,8 +225,9 @@
           <details class="cli">
             <summary><i data-icon="terminal"></i>Audit live URLs with CLI or MCP</summary>
             <div>
-              <p>After setup, replace the example with a public HTTPS URL and run locally.</p>
-              <code id="command">node bin/geo-inspector.mjs https://example.com/</code>
+              <p>Replace the example with an authorized public HTTPS URL. <code>--live</code> sends requests.
+                For offline use, replace that flag with <code>--html page.html</code>.</p>
+              <code id="command">node bin/geo-inspector.mjs https://example.com/ --live</code>
               <div>
                 <button type="button" class="plain" id="copy-command">
                   <i data-icon="copy"></i>Copy command</button

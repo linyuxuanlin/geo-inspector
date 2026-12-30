@@ -15,6 +15,8 @@ Priority critical/high/medium/info reflects likely technical consequence in a di
 
 ## Network behavior
 
+The CLI requires an explicit choice. A bare URL fails. Only `--live` and the MCP tool `audit_public_https` initiate retrieval. CLI `--html FILE`, MCP `audit_offline_artifacts` and the browser use the same offline checks. They require nonblank HTML and an absolute HTTP(S) URL without credentials. No missing input triggers a network fallback. Keep secrets out of live paths and queries, which the destination receives.
+
 For live CLI/MCP, only public HTTPS URLs are supported. URL validated before resolution; all DNS A/AAAA results must be public. Request uses pinned addresses through a scoped lookup callback and checks the connected peer; TLS certificate verification remains enabled. Every redirect URL and DNS answer is validated again. No auth, cookies, external proxy or secrets are sent. Default ports only. No IP literals. Remote response limited to 2 MB, timeout 10s per request, 3s DNS timeout, 45s total, 12 requests max including redirects, 250ms spacing, max 3 redirects/resource. Responses compressed despite identity request are rejected rather than unbounded decompression. Network errors are explicit. Offline UI never implements a fetch proxy.
 
 ## Interpreting evidence
