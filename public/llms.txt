@@ -7,5 +7,30 @@
 - [Privacy](https://geo-inspector.wiki-power.com/privacy)
 - [Machine-readable interface](https://geo-inspector.wiki-power.com/ai-tool.json)
 - [Source (MIT)](https://github.com/linyuxuanlin/geo-inspector)
-For AI agents, use node bin/geo-inspector.mjs https://example.com/ --html page.html for offline analysis. Supply nonblank HTML. Optional --robots, --sitemap and --llms files require --html. A URL alone now fails. Use node bin/geo-inspector.mjs https://example.com/ --live --format md only for an explicitly authorized public HTTPS request. Never combine --live with local source files. Separate values with spaces.
-Local stdio MCP runs via node bin/mcp.mjs. Use audit_offline_artifacts with url and nonblank html text for offline analysis. Only audit_public_https sends requests and accepts just url. Preserve unknown states and record observed AI answers separately.
+
+## Offline first run / 离线示例
+
+Use Node.js 22+ with dependencies installed. Set GEO in the trusted GEO Inspector checkout root. Run either example from any directory in that shell. Both use public/demonstration.json with no network access.
+使用 Node.js 22 或更高版本并备好依赖。在可信的 GEO Inspector 项目根目录执行首行，随后可在同一终端任意目录离线运行合成样例。请勿公开本机路径。
+
+```sh
+GEO="$(pwd -P)"
+node "$GEO/bin/geo-inspector.mjs" https://fixture.example.com/ --html "$GEO/examples/fixture.html" \
+  --robots "$GEO/examples/robots.txt" --sitemap "$GEO/examples/sitemap.xml" --llms "$GEO/examples/llms.txt"
+node "$GEO/examples/offline-mcp.mjs"
+```
+
+Expect Fixture Workshop and a noindex warning. Use a credential-free HTTP(S) URL and nonblank HTML. Omit unavailable robots, sitemap and llms inputs. Keep missing evidence and HTTP status unknown. Counts cannot establish rankings, traffic or AI citations. Record observed AI answers separately.
+请核对 Fixture Workshop 和 noindex 警告。网址不能含凭据，HTML 不能为空。其余三份来源可选，省略时对应检查和离线 HTTP 状态均保留未知。检查计数无法证明排名、流量或 AI 引用。
+
+## Local stdio MCP / 本地配置
+
+Replace /absolute/path/to/geo-inspector with the trusted checkout’s absolute path only in private client config. Relative paths may launch another project’s server.
+仅在客户端私有配置中将占位符换成可信项目根目录的绝对路径。请勿填相对路径或终端变量，以免启动其他项目的服务。
+
+```json
+{"command":"node","args":["/absolute/path/to/geo-inspector/bin/mcp.mjs"]}
+```
+
+Require successful JSON-RPC 2.0 replies with matching IDs. Check initialize returns serverInfo.name geo-inspector and the local package.json version. Send notifications/initialized, then verify both tools and schemas with tools/list. Use tools/call only for audit_offline_artifacts with url, html and optional robots, sitemap and llms text. Stop on errors or mismatches. Never retry live. A URL alone fails in the CLI. Only explicit authorization permits CLI --live without source files or MCP audit_public_https with url alone.
+核对 JSON-RPC 2.0 请求 ID 与成功结果，确认 initialize 返回的 serverInfo.name 为 geo-inspector，版本与本地 package.json 一致。发送 notifications/initialized 后用 tools/list 核对两个工具及参数。离线示例仅通过 tools/call 调用 audit_offline_artifacts，传入 url、html 和可选来源文本。错误或不符时停止，禁止联网重试。只有明确授权才可使用 --live 或 audit_public_https。

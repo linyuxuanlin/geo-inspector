@@ -1,11 +1,17 @@
 {
   "name": "geo-inspector",
   "version": "0.1.0",
-  "description": "Evidence-based SEO and GEO readiness audit, not a ranking or AI visibility score.",
+  "description": "Evidence-based SEO and GEO readiness checks. Counts describe evidence states and do not measure rankings or AI visibility.",
+  "firstRun": {
+    "setup": "Node.js 22+ with dependencies installed. Set GEO=\"$(pwd -P)\" once in the trusted GEO Inspector checkout root for these shell examples. Keep the resolved path private.",
+    "fixture": "public/demonstration.json",
+    "network": "none",
+    "expected": "Synthetic Fixture Workshop with a noindex warning. HTTP status and omitted sources stay unknown. Stop on error or mismatch. Never retry live."
+  },
   "interfaces": {
     "local-cli": {
-      "command": "node bin/geo-inspector.mjs https://example.com/ --live",
-      "offline": "node bin/geo-inspector.mjs https://example.com/ --html page.html --robots robots.txt --sitemap sitemap.xml --llms llms.txt",
+      "command": "node \"$GEO/bin/geo-inspector.mjs\" https://fixture.example.com/ --html \"$GEO/examples/fixture.html\" --robots \"$GEO/examples/robots.txt\" --sitemap \"$GEO/examples/sitemap.xml\" --llms \"$GEO/examples/llms.txt\"",
+      "offline": "node \"$GEO/bin/geo-inspector.mjs\" https://fixture.example.com/ --html \"$GEO/examples/fixture.html\" --robots \"$GEO/examples/robots.txt\" --sitemap \"$GEO/examples/sitemap.xml\" --llms \"$GEO/examples/llms.txt\"",
       "usage": "URL first, then exactly one of --live or --html FILE. A URL alone now fails. Only --live sends requests. All source files require --html and are incompatible with --live. Use each option once with space-separated values.",
       "sharedOptions": ["--format json|md", "--output FILE", "--observations FILE"],
       "outputs": [
@@ -20,8 +26,12 @@
       "maxRequestBytes": 8388608,
       "command": "node",
       "args": [
-        "bin/mcp.mjs"
+        "/absolute/path/to/geo-inspector/bin/mcp.mjs"
       ],
+      "configuration": "Template only. Replace /absolute/path/to/geo-inspector with the trusted checkout's absolute path only in private client config. Never resolve the server relative to the client working directory.",
+      "serverInfo": { "name": "geo-inspector", "version": "0.1.0" },
+      "offlineExample": "node \"$GEO/examples/offline-mcp.mjs\"",
+      "verification": "Match JSON-RPC 2.0 IDs and successful results. Check the initialize result against serverInfo, send notifications/initialized, then verify tools/list names and schemas before tools/call. Call only audit_offline_artifacts with fixture text. Stop on any mismatch or error.",
       "tools": [
         {
           "name": "audit_public_https",
@@ -74,7 +84,7 @@
     "No JavaScript execution",
     "No hosted fetch API"
   ],
-  "privacy": "Only CLI --live and MCP audit_public_https request the target. Offline audits never fetch the supplied URL. The MCP client sees tool inputs and reports.",
+  "privacy": "Only CLI --live and MCP audit_public_https request the target. Both require explicit authorization for live access. Offline audits never fetch the supplied URL. The MCP client sees tool inputs and reports.",
   "homepage": "https://geo-inspector.wiki-power.com/",
   "source": "https://github.com/linyuxuanlin/geo-inspector",
   "license": "MIT"

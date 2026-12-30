@@ -1,0 +1,3 @@
+# Fixture Workshop
+> Original synthetic example
+- Guide: https://fixture.example.com/guide

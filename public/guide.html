@@ -6,7 +6,7 @@
     <title>Guide | GEO Inspector</title>
     <meta
       name="description"
-      content="Inspect saved source files in your browser or use the local CLI to retrieve a public HTTPS page."
+      content="Run the same offline audit in your browser, local CLI or MCP client using synthetic or saved sources."
     />
     <link rel="canonical" href="https://geo-inspector.wiki-power.com/guide" />
     <link rel="icon" href="/icon.svg" />
@@ -24,14 +24,14 @@
     </header>
     <main>
       <nav class="toc" aria-label="On this page">
-        <a href="#browser">Offline browser workflow</a><a href="#cli">Local CLI: audit live public HTTPS</a
+        <a href="#browser">Offline browser workflow</a><a href="#cli">Local CLI and offline example</a
         ><a href="#mcp">MCP for your local AI agent</a><a href="#observations">Reproduce an AI observation</a>
       </nav>
       <article class="article">
         <p class="eyebrow">GUIDE / DOCUMENTATION</p>
         <h1>Run a site audit</h1>
         <p class="lead">
-          Inspect saved source files in your browser or use the local CLI to retrieve a public HTTPS page.
+          Run the same offline audit in your browser, local CLI or MCP client using synthetic or saved sources.
         </p>
         <hr />
         <section id="browser">
@@ -71,40 +71,55 @@
           </ol>
         </section>
         <section id="cli">
-          <h2>Local CLI: audit live public HTTPS</h2>
-          <p>
-            <strong>Breaking change.</strong> A URL alone now fails. Use <code>--live</code> only to contact
-            an authorized public HTTPS site. The CLI requests the page, robots.txt, sitemap and llms.txt.
-            Remove secrets from the URL before running. Install with Node.js 22 or later.
-          </p>
-          <pre>
-git clone https://github.com/linyuxuanlin/geo-inspector.git
-cd geo-inspector
-npm ci
-node bin/geo-inspector.mjs https://example.com/ --live \
-  --format md --output audit.md</pre
-          >
-          <p>For offline use, supply a credential-free HTTP(S) URL and nonblank HTML. The URL is never fetched.
-            The three other source files are optional. Each requires <code>--html</code>.</p>
-          <pre>
-node bin/geo-inspector.mjs https://example.com/ --html page.html \
-  --robots robots.txt --sitemap sitemap.xml --llms llms.txt</pre
-          >
+          <h2>Local CLI and offline example</h2>
+          <p>Use Node.js 22+ with dependencies already installed. Setup with <code>npm ci</code> may
+            need network access. Set <code>GEO</code> in the trusted GEO Inspector checkout root.
+            Run the CLI and MCP examples from any directory in that shell. Keep the path private.</p>
+          <p lang="zh-CN">请使用 Node.js 22 或更高版本并提前安装依赖。安装命令 <code>npm ci</code> 可能需要联网。
+            请在可信的 GEO Inspector 项目根目录执行首行，随后可在同一终端的任意目录运行两条离线命令。请勿公开本机路径。</p>
+          <pre>GEO="$(pwd -P)"
+node "$GEO/bin/geo-inspector.mjs" https://fixture.example.com/ --html "$GEO/examples/fixture.html" \
+  --robots "$GEO/examples/robots.txt" --sitemap "$GEO/examples/sitemap.xml" --llms "$GEO/examples/llms.txt"
+node "$GEO/examples/offline-mcp.mjs"</pre>
+          <p>The CLI reads copies of the four synthetic text fields in <code>public/demonstration.json</code>.
+            The MCP example verifies the server before sending the same inputs. Expect Fixture Workshop,
+            a <code>noindex</code> warning and <code>unknown</code> HTTP status. Counts cannot establish
+            rankings or AI citations. Neither example requests the URL. Never retry failures live.</p>
+          <p>For your own offline audit, supply a credential-free HTTP(S) URL and nonblank HTML.
+            Omit unavailable <code>--robots</code>, <code>--sitemap</code> and <code>--llms</code> files.
+            Their checks stay unknown. A URL alone fails. Only use <code>--live</code> with explicit
+            permission to request a public HTTPS page, robots.txt, sitemap and llms.txt. Remove secrets first.</p>
           <p>Put the URL first. Use each option once and separate values with spaces. Mixing
             <code>--live</code> with a source file, missing or extra arguments and equals syntax fail before
             file or network access. Both modes accept <code>--format json</code> (default) or
             <code>--format md</code>, <code>--output FILE</code> for a new file and
             <code>--observations FILE</code> for local observations. Use regular UTF-8 input files up to
             2 MiB each. Supply files directly without symlinks.</p>
-          <p lang="zh-CN">兼容性变更。只传网址的命令会报错。只有明确使用 <code>--live</code> 才会联网请求公开 HTTPS 网址。
+          <p lang="zh-CN">两条命令均使用 <code>public/demonstration.json</code> 的合成样例。请核对 Fixture Workshop、
+            <code>noindex</code> 警告和未知的 HTTP 状态。检查计数无法证明排名或 AI 引用。离线失败时请停止，禁止联网重试。
+            只传网址会报错。仅在明确获准访问公开 HTTPS 网址时使用 <code>--live</code>。
             离线审计需要不含凭据的 HTTP 或 HTTPS 网址和非空白的 <code>--html</code> 文件。
-            其余三个来源文件可选，均需配合 HTML。请勿混用两种模式。网址放在首位，各选项仅用一次，参数用空格分隔。</p>
+            其余三个来源文件可选，省略时对应检查为未知，均需配合 HTML。请勿混用两种模式。网址放在首位，各选项仅用一次，参数用空格分隔。</p>
         </section>
         <section id="mcp">
           <h2>MCP for your local AI agent</h2>
+          <p>Replace <code>/absolute/path/to/geo-inspector</code> with the trusted checkout’s absolute
+            path only in your private stdio client config. Use a literal path in JSON. A relative path
+            can start another server from the client’s working directory.</p>
+          <p lang="zh-CN">仅在客户端私有配置中，将 <code>/absolute/path/to/geo-inspector</code> 换成可信项目根目录的绝对路径。
+            请勿填写相对路径或终端变量，以免从其他工作目录启动错误的服务。</p>
+          <pre>{"command":"node","args":["/absolute/path/to/geo-inspector/bin/mcp.mjs"]}</pre>
+          <p>Match each JSON-RPC 2.0 ID and require a successful result. Check that <code>initialize</code>
+            returns <code>geo-inspector</code> in <code>serverInfo.name</code> and the version from
+            <code>package.json</code>. Send <code>notifications/initialized</code> and verify both names
+            and schemas with <code>tools/list</code>. Stop on mismatch or error. The example uses
+            <code>tools/call</code> only for <code>audit_offline_artifacts</code>.</p>
+          <p lang="zh-CN">逐条核对 JSON-RPC 2.0 请求 ID 和成功结果。确认 <code>initialize</code> 返回的
+            <code>serverInfo.name</code> 为 <code>geo-inspector</code>，版本与本地 <code>package.json</code> 一致。
+            发送 <code>notifications/initialized</code> 后用 <code>tools/list</code> 核对两个工具及参数。
+            任一错误或不符都应停止。示例仅通过 <code>tools/call</code> 调用 <code>audit_offline_artifacts</code>。</p>
           <p>
-            Configure your MCP client to run the local stdio server. <code>audit_public_https</code> sends
-            live requests and accepts only <code>url</code>. <code>audit_offline_artifacts</code> requires
+            <code>audit_public_https</code> sends live requests, requires explicit permission and accepts only <code>url</code>. <code>audit_offline_artifacts</code> requires
             <code>url</code> and nonblank <code>html</code> text. It accepts optional <code>robots</code>,
             <code>sitemap</code> and <code>llms</code> text. Each artifact has a 2 MiB UTF-8 limit.
             The schema counts characters with <code>maxLength</code>. The server also checks decoded
@@ -120,7 +135,6 @@ node bin/geo-inspector.mjs https://example.com/ --html page.html \
             每行一个 JSON-RPC 对象，整行最多 8 MiB，包含转义和元数据，不计行尾 LF 或 CRLF。
             请求 ID 可用字符串或规范十进制整数，整数范围为 <code>-9007199254740991</code> 到
             <code>9007199254740991</code>。数字不能带前导零、正号、小数点或指数，也不能写作 <code>-0</code>。</p>
-          <pre>{"command":"node","args":["/absolute/path/to/geo-inspector/bin/mcp.mjs"]}</pre>
           <p>
             Use authorized source files and public URLs only. Ask the agent to cite each observed finding and
             preserve unknown states. The browser does not provide a live URL fetch service.

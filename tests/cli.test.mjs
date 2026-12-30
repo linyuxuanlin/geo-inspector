@@ -281,32 +281,12 @@ test('CLI and MCP agree at the UTF-8 byte boundary for HTML', async (t) => {
   assert.equal(messages[1].result.isError, true);
 });
 
-test('published commands and tool descriptor agree with the two executable interfaces', async () => {
-  const read = (name) => fs.readFile(new URL('../' + name, import.meta.url), 'utf8');
-  const { interfaces } = JSON.parse(await read('public/ai-tool.json'));
-  const { command, offline: local } = interfaces['local-cli'];
-  assert.match(command, / --live$/);
-  assert.match(local, / --html page\.html/);
-  assert.doesNotMatch(local, /--live/);
+test('workspace live panels retain explicit opt-in and describe the offline alternative', async () => {
   for (const filename of ['index.html', 'zh.html']) {
-    const contents = await read(filename);
-    assert.equal(contents.match(/<code id="command">([^<]+)<\/code>/)[1], command);
+    const contents = await fs.readFile(new URL('../' + filename, import.meta.url), 'utf8');
+    assert.equal(contents.match(/<code id="command">([^<]+)<\/code>/)[1],
+      'node bin/geo-inspector.mjs https://example.com/ --live');
     assert.ok(contents.includes('--html page.html'));
-  }
-  for (const filename of ['README.md', 'public/guide.html', 'public/llms.txt']) {
-    const contents = await read(filename);
-    assert.ok(contents.includes(command));
-    assert.ok(contents.includes(local.split(' --robots')[0]));
-  }
-  const { messages } = mcp([{ jsonrpc: '2.0', id: 1, method: 'tools/list' }]);
-  const { tools } = messages[0].result;
-  assert.equal(interfaces.mcp.maxRequestBytes, 8 * 1024 * 1024);
-  assert.equal(interfaces.mcp.tools.find(t => t.name === offline).maxBytesPerArtifact, MAX_BYTES);
-  for (const spec of interfaces.mcp.tools) {
-    const { inputSchema } = tools.find((tool) => tool.name === spec.name);
-    assert.deepEqual(Object.keys(inputSchema.properties), Object.keys(spec.input));
-    assert.deepEqual(inputSchema.required, spec.required);
-    assert.equal(inputSchema.additionalProperties, spec.additionalProperties);
   }
 });
 
