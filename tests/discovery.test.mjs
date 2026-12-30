@@ -20,6 +20,41 @@ const offline = 'audit_offline_artifacts';
 const init = { jsonrpc: '2.0', id: 'init', method: 'initialize', params: { protocolVersion: '2025-06-18' } };
 const list = { jsonrpc: '2.0', id: 'list', method: 'tools/list', params: {} };
 
+test('offline package identity, frozen dependencies and bilingual setup commands agree', () => {
+  const { offlineInstall } = spec;
+  const tar = `${pkg.name}-${pkg.version}.tgz`;
+  assert.equal(offlineInstall.package, tar);
+  assert.equal(offlineInstall.node, pkg.engines.node);
+  assert.equal(offlineInstall.network, 'none');
+  assert.deepEqual(offlineInstall.commands, [
+    'shasum -a 256 -c ' + tar + '.sha256',
+    'npm install --prefix ./geo-local --offline --ignore-scripts --no-audit --no-fund ./' + tar,
+    'GEO="$(pwd -P)/geo-local/node_modules/geo-inspector"'
+  ]);
+  assert.deepEqual(offlineInstall.bins, Object.keys(pkg.bin).map(bin => 'geo-local/node_modules/.bin/' + bin));
+  for (const file of ['README.md', 'public/guide.html', 'public/llms.txt']) {
+    const commands = offlineInstall.commands.join(' &&\n');
+    assert.equal(read(file).replaceAll('&amp;', '&').split(commands).length - 1, file === 'README.md' ? 2 : 1);
+    assert.ok(read(file).includes('npm ci'));
+  }
+  for (const file of ['index.html', 'zh.html'])
+    assert.ok(read(file).includes('"softwareVersion": "' + pkg.version + '"'));
+  assert.equal(cli(['--version']).stdout, pkg.version + '\n');
+  const lock = parseStrictJSON(read('package-lock.json'));
+  assert.equal(lock.version, pkg.version);
+  assert.deepEqual(lock.packages[''].dependencies, pkg.dependencies);
+  assert.deepEqual(pkg.bundleDependencies, Object.keys(pkg.dependencies));
+  for (const [name, version] of Object.entries(pkg.dependencies))
+    assert.equal(version, lock.packages['node_modules/' + name].version);
+  assert.ok(pkg.files.includes(offlineInstall.notices));
+  for (const [path, entry] of Object.entries(lock.packages)) {
+    if (!path || entry.dev) continue;
+    assert.ok(entry.inBundle && !entry.hasInstallScript);
+    const dep = path.slice('node_modules/'.length);
+    assert.ok(read(offlineInstall.notices).includes(`| ${dep} | ${entry.version} | ${entry.license} |`));
+  }
+});
+
 function workspace(t) {
   const cwd = mkdtempSync(join(root, '.other checkout '));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
@@ -100,6 +135,8 @@ function examples(cwd) {
   assert.equal(provider.offlineExample, 'node "$GEO/examples/offline-mcp.mjs"');
   const execute = (snippet, processes) => parseStrictJSON(run(cwd, '/bin/sh', ['-c', snippet], { processes }).stdout);
   const full = execute(local.offline, 1);
+  assert.equal(full.findings.length, 19);
+  assert.deepEqual(full.counts, { pass: 11, warning: 6, missing: 1, unknown: 1 });
   const viaMCP = execute(provider.offlineExample, 2);
   verifyReport(full, demo);
   verifyReport(viaMCP, demo);
@@ -140,6 +177,7 @@ test('real discovery and first runs select this checkout even with a conflicting
   assert.equal(provider.tools[1].maxBytesPerArtifact, MAX_BYTES);
   assert.equal(provider.tools[1].network, 'none');
   for (const [i, { inputSchema }] of tools.entries()) {
+    assert.deepEqual(inputSchema, provider.tools[i].inputSchema);
     assert.deepEqual(Object.keys(inputSchema.properties), Object.keys(provider.tools[i].input));
     assert.deepEqual(inputSchema.required, provider.tools[i].required);
     assert.equal(inputSchema.additionalProperties, provider.tools[i].additionalProperties);

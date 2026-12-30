@@ -10,23 +10,44 @@
 
 ## Offline first run / 离线示例
 
-Use Node.js 22+ with dependencies installed. Set GEO in the trusted GEO Inspector checkout root. Run either example from any directory in that shell. Both use public/demonstration.json with no network access.
-使用 Node.js 22 或更高版本并备好依赖。在可信的 GEO Inspector 项目根目录执行首行，随后可在同一终端任意目录离线运行合成样例。请勿公开本机路径。
+### Offline package / 离线包
+
+Use Node.js 22+ with npm. Place the trusted geo-inspector-0.1.1.tgz and its verified .tgz.sha256 sidecar in a fresh directory. From there, check the digest and install into a new geo-local directory. This works with an empty npm cache. Stop on any error.
+请先备好 Node.js 22 或更高版本和 npm。将可信的 geo-inspector-0.1.1.tgz 和已核实来源的 .tgz.sha256 校验文件放入空目录。在该目录核对摘要并安装到新的 geo-local 目录，npm 缓存可为空。任一步失败请停止。
+
+```sh
+shasum -a 256 -c geo-inspector-0.1.1.tgz.sha256 &&
+npm install --prefix ./geo-local --offline --ignore-scripts --no-audit --no-fund ./geo-inspector-0.1.1.tgz &&
+GEO="$(pwd -P)/geo-local/node_modules/geo-inspector"
+```
+
+### Source checkout / 源码
+
+For a source checkout only, run npm ci in its trusted root (may need network access), then set GEO as shown below. Skip this step for the installed package.
+仅源码方式需要在可信项目根目录执行 npm ci（可能联网），再按下方命令设置 GEO。使用离线包请跳过这一步。
 
 ```sh
 GEO="$(pwd -P)"
+```
+
+### Examples / 样例
+
+With GEO set by either method, run the examples from any directory in that shell. Keep the resolved path private.
+任选一种方式设置 GEO 后，可在同一终端的任意目录运行以下示例。请勿公开本机路径。
+
+```sh
 node "$GEO/bin/geo-inspector.mjs" https://fixture.example.com/ --html "$GEO/examples/fixture.html" \
   --robots "$GEO/examples/robots.txt" --sitemap "$GEO/examples/sitemap.xml" --llms "$GEO/examples/llms.txt"
 node "$GEO/examples/offline-mcp.mjs"
 ```
 
-Expect Fixture Workshop and a noindex warning. Use a credential-free HTTP(S) URL and nonblank HTML. Omit unavailable robots, sitemap and llms inputs. Keep missing evidence and HTTP status unknown. Counts cannot establish rankings, traffic or AI citations. Record observed AI answers separately.
-请核对 Fixture Workshop 和 noindex 警告。网址不能含凭据，HTML 不能为空。其余三份来源可选，省略时对应检查和离线 HTTP 状态均保留未知。检查计数无法证明排名、流量或 AI 引用。
+Expect 19 findings for Fixture Workshop and a noindex warning. Use a credential-free HTTP(S) URL and nonblank HTML. Omit unavailable robots, sitemap and llms inputs. Keep missing evidence and HTTP status unknown. Counts cannot establish rankings, traffic or AI citations. Record observed AI answers separately.
+请核对 19 项检查、Fixture Workshop 和 noindex 警告。网址不能含凭据，HTML 不能为空。其余三份来源可选，省略时对应检查和离线 HTTP 状态均保留未知。检查计数无法证明排名、流量或 AI 引用。
 
 ## Local stdio MCP / 本地配置
 
-Replace /absolute/path/to/geo-inspector with the trusted checkout’s absolute path only in private client config. Relative paths may launch another project’s server.
-仅在客户端私有配置中将占位符换成可信项目根目录的绝对路径。请勿填相对路径或终端变量，以免启动其他项目的服务。
+Replace /absolute/path/to/geo-inspector with the verified absolute GEO path (installed package or checkout) only in private client config. Relative paths may launch another project’s server.
+仅在客户端私有配置中将占位符换成已核实的 GEO 绝对路径（安装包或源码根目录）。请勿填相对路径或终端变量，以免启动其他项目的服务。
 
 ```json
 {"command":"node","args":["/absolute/path/to/geo-inspector/bin/mcp.mjs"]}

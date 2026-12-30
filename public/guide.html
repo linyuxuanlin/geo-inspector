@@ -72,17 +72,25 @@
         </section>
         <section id="cli">
           <h2>Local CLI and offline example</h2>
-          <p>Use Node.js 22+ with dependencies already installed. Setup with <code>npm ci</code> may
-            need network access. Set <code>GEO</code> in the trusted GEO Inspector checkout root.
-            Run the CLI and MCP examples from any directory in that shell. Keep the path private.</p>
-          <p lang="zh-CN">请使用 Node.js 22 或更高版本并提前安装依赖。安装命令 <code>npm ci</code> 可能需要联网。
-            请在可信的 GEO Inspector 项目根目录执行首行，随后可在同一终端的任意目录运行两条离线命令。请勿公开本机路径。</p>
-          <pre>GEO="$(pwd -P)"
+          <h3>Offline package / 离线包</h3>
+          <p>Use Node.js 22+ with npm. Place the trusted geo-inspector-0.1.1.tgz and its verified .tgz.sha256 sidecar in a fresh directory. From there, check the digest and install into a new geo-local directory. This works with an empty npm cache. Stop on any error.</p>
+          <p lang="zh-CN">请先备好 Node.js 22 或更高版本和 npm。将可信的 geo-inspector-0.1.1.tgz 和已核实来源的 .tgz.sha256 校验文件放入空目录。在该目录核对摘要并安装到新的 geo-local 目录，npm 缓存可为空。任一步失败请停止。</p>
+          <pre>shasum -a 256 -c geo-inspector-0.1.1.tgz.sha256 &amp;&amp;
+npm install --prefix ./geo-local --offline --ignore-scripts --no-audit --no-fund ./geo-inspector-0.1.1.tgz &amp;&amp;
+GEO="$(pwd -P)/geo-local/node_modules/geo-inspector"</pre>
+          <h3>Source checkout / 源码</h3>
+          <p>For a source checkout only, run npm ci in its trusted root (may need network access), then set GEO as shown below. Skip this step for the installed package.</p>
+          <p lang="zh-CN">仅源码方式需要在可信项目根目录执行 npm ci（可能联网），再按下方命令设置 GEO。使用离线包请跳过这一步。</p>
+          <pre>GEO="$(pwd -P)"</pre>
+          <h3>Examples / 样例</h3>
+          <p>With GEO set by either method, run the examples from any directory in that shell. Keep the resolved path private.</p>
+          <p lang="zh-CN">任选一种方式设置 GEO 后，可在同一终端的任意目录运行以下示例。请勿公开本机路径。</p>
+          <pre>
 node "$GEO/bin/geo-inspector.mjs" https://fixture.example.com/ --html "$GEO/examples/fixture.html" \
   --robots "$GEO/examples/robots.txt" --sitemap "$GEO/examples/sitemap.xml" --llms "$GEO/examples/llms.txt"
 node "$GEO/examples/offline-mcp.mjs"</pre>
           <p>The CLI reads copies of the four synthetic text fields in <code>public/demonstration.json</code>.
-            The MCP example verifies the server before sending the same inputs. Expect Fixture Workshop,
+            The MCP example verifies the server before sending the same inputs. Expect 19 findings for Fixture Workshop,
             a <code>noindex</code> warning and <code>unknown</code> HTTP status. Counts cannot establish
             rankings or AI citations. Neither example requests the URL. Never retry failures live.</p>
           <p>For your own offline audit, supply a credential-free HTTP(S) URL and nonblank HTML.
@@ -95,7 +103,7 @@ node "$GEO/examples/offline-mcp.mjs"</pre>
             <code>--format md</code>, <code>--output FILE</code> for a new file and
             <code>--observations FILE</code> for local observations. Use regular UTF-8 input files up to
             2 MiB each. Supply files directly without symlinks.</p>
-          <p lang="zh-CN">两条命令均使用 <code>public/demonstration.json</code> 的合成样例。请核对 Fixture Workshop、
+          <p lang="zh-CN">两条命令均使用 <code>public/demonstration.json</code> 的合成样例。请核对 19 项检查、Fixture Workshop、
             <code>noindex</code> 警告和未知的 HTTP 状态。检查计数无法证明排名或 AI 引用。离线失败时请停止，禁止联网重试。
             只传网址会报错。仅在明确获准访问公开 HTTPS 网址时使用 <code>--live</code>。
             离线审计需要不含凭据的 HTTP 或 HTTPS 网址和非空白的 <code>--html</code> 文件。
@@ -103,10 +111,10 @@ node "$GEO/examples/offline-mcp.mjs"</pre>
         </section>
         <section id="mcp">
           <h2>MCP for your local AI agent</h2>
-          <p>Replace <code>/absolute/path/to/geo-inspector</code> with the trusted checkout’s absolute
-            path only in your private stdio client config. Use a literal path in JSON. A relative path
+          <p>Replace <code>/absolute/path/to/geo-inspector</code> with the verified absolute value of GEO
+            (installed package or checkout) only in your private stdio client config. Use a literal path in JSON. A relative path
             can start another server from the client’s working directory.</p>
-          <p lang="zh-CN">仅在客户端私有配置中，将 <code>/absolute/path/to/geo-inspector</code> 换成可信项目根目录的绝对路径。
+          <p lang="zh-CN">仅在客户端私有配置中，将 <code>/absolute/path/to/geo-inspector</code> 换成已核实的 GEO 绝对路径（安装包或源码根目录）。
             请勿填写相对路径或终端变量，以免从其他工作目录启动错误的服务。</p>
           <pre>{"command":"node","args":["/absolute/path/to/geo-inspector/bin/mcp.mjs"]}</pre>
           <p>Match each JSON-RPC 2.0 ID and require a successful result. Check that <code>initialize</code>

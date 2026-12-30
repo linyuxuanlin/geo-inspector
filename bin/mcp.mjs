@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { version } from '../src/version.mjs';
 import { parseStrictJSON } from '../src/strict-json.mjs';
 import { htmlContent } from '../src/input.mjs';
 import { auditURL } from '../src/network.mjs';
@@ -120,7 +121,7 @@ for await (const frame of frames(process.stdin)) {
     reply(m.id, {
       protocolVersion: m.params?.protocolVersion || '2025-06-18',
       capabilities: { tools: {} },
-      serverInfo: { name: 'geo-inspector', version: '0.1.0' }
+      serverInfo: { name: 'geo-inspector', version }
     });
   } else if (m.method === 'ping') reply(m.id, {});
   else if (m.method === 'tools/list') reply(m.id, { tools });

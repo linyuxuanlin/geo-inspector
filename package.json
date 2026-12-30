@@ -1,17 +1,14 @@
 {
   "name": "geo-inspector",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Evidence-based SEO and GEO readiness audit for public websites, local CLI and offline browser",
-  "directories": {
-    "doc": "docs",
-    "test": "tests"
-  },
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "build:core": "vite build --config vite.core.config.mjs --outDir dist-core",
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "pack:offline": "node scripts/pack-offline.mjs"
   },
   "keywords": [
     "seo",
@@ -25,9 +22,9 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "fast-xml-parser": "^5.12.2",
-    "ipaddr.js": "^2.5.0",
-    "parse5": "^8.1.1"
+    "fast-xml-parser": "5.12.2",
+    "ipaddr.js": "2.5.0",
+    "parse5": "8.1.1"
   },
   "type": "module",
   "bin": {
@@ -44,5 +41,35 @@
   },
   "engines": {
     "node": ">=22"
-  }
+  },
+  "bundleDependencies": [
+    "fast-xml-parser",
+    "ipaddr.js",
+    "parse5"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/linyuxuanlin/geo-inspector.git"
+  },
+  "files": [
+    "LICENSE",
+    "README.md",
+    "THIRD_PARTY_NOTICES.md",
+    "bin/geo-inspector.mjs",
+    "bin/mcp.mjs",
+    "src/core.mjs",
+    "src/input.mjs",
+    "src/network.mjs",
+    "src/offline.mjs",
+    "src/strict-json.mjs",
+    "src/version.mjs",
+    "docs/methodology.md",
+    "examples/fixture.html",
+    "examples/llms.txt",
+    "examples/offline-mcp.mjs",
+    "examples/robots.txt",
+    "examples/sitemap.xml",
+    "public/ai-tool.json",
+    "public/demonstration.json"
+  ]
 }

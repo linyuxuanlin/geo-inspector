@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { version } from '../src/version.mjs';
 import fs from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { auditURL, validateURL } from '../src/network.mjs';
@@ -8,8 +9,10 @@ import { artifactKeys, auditOffline, markdown, MAX_BYTES, validateSourceURL } fr
 
 const usage = `geo-inspector URL --html FILE [--robots FILE] [--sitemap FILE] [--llms FILE]
 geo-inspector URL --live
+geo-inspector --help | --version
 Both modes accept [--observations FILE] [--format json|md] [--output FILE].
-Only --live sends requests to public HTTPS sites. Use space-separated arguments.`;
+Use space-separated arguments. Offline mode reads local files and never fetches the URL.
+Only use --live with explicit authorization to request a public HTTPS site.`;
 
 function parseArgs([raw, ...args]) {
   if (!raw || raw.startsWith('-')) throw Error(usage);
@@ -101,6 +104,7 @@ async function checkOutput(file) {
 
 async function main(args) {
   if (args.length === 1 && args[0] === '--help') return console.log(usage);
+  if (args.length === 1 && args[0] === '--version') return console.log(version);
   const options = parseArgs(args);
   const { url, live, output, format } = options;
   if (output) await checkOutput(output);

@@ -1,4 +1,4 @@
-// Local example for this checkout and its fixed synthetic fixture only.
+// Local example for this package root and its fixed synthetic fixture only.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -93,6 +93,9 @@ async function main() {
     const report = parseStrictJSON(text);
     assert.equal(report.url, url);
     assert.equal(report.version, version);
+    assert.equal(report.findings.length, 19);
+    assert.equal(report.artifacts.title, 'Fixture Workshop');
+    assert.ok(report.findings.some(f => f.id === 'indexability' && f.state === 'warning'));
     assert.ok(report.findings.some(f => f.id === 'http-status' && f.state === 'unknown'));
     console.log(text);
   } finally {
@@ -102,6 +105,6 @@ async function main() {
 }
 
 main().catch(() => {
-  console.error('Offline MCP demonstration failed. Check the local checkout, server identity and tools.');
+  console.error('Offline MCP demonstration failed. Check the package root, server identity and tools.');
   process.exitCode = 1;
 });

@@ -6,3 +6,5 @@ reports/
 playwright-output/
 .DS_Store
 dist-core/
+
+/release/

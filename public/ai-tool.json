@@ -1,18 +1,35 @@
 {
   "name": "geo-inspector",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Evidence-based SEO and GEO readiness checks. Counts describe evidence states and do not measure rankings or AI visibility.",
+  "offlineInstall": {
+    "node": ">=22",
+    "package": "geo-inspector-0.1.1.tgz",
+    "network": "none",
+    "setup": "Use Node.js 22+ with npm. Place the trusted geo-inspector-0.1.1.tgz and its verified .tgz.sha256 sidecar in a fresh directory. From there, check the digest and install into a new geo-local directory. This works with an empty npm cache. Stop on any error.",
+    "commands": [
+      "shasum -a 256 -c geo-inspector-0.1.1.tgz.sha256",
+      "npm install --prefix ./geo-local --offline --ignore-scripts --no-audit --no-fund ./geo-inspector-0.1.1.tgz",
+      "GEO=\"$(pwd -P)/geo-local/node_modules/geo-inspector\""
+    ],
+    "bins": [
+      "geo-local/node_modules/.bin/geo-inspector",
+      "geo-local/node_modules/.bin/geo-inspector-mcp"
+    ],
+    "provenance": "runtime-lock.json",
+    "notices": "THIRD_PARTY_NOTICES.md"
+  },
   "firstRun": {
-    "setup": "Node.js 22+ with dependencies installed. Set GEO=\"$(pwd -P)\" once in the trusted GEO Inspector checkout root for these shell examples. Keep the resolved path private.",
+    "setup": "Use GEO from offlineInstall after all steps succeed. Alternatively, in a trusted Node.js 22+ source checkout, run npm ci (may need network), then set GEO=\"$(pwd -P)\". Keep the resolved path private.",
     "fixture": "public/demonstration.json",
     "network": "none",
-    "expected": "Synthetic Fixture Workshop with a noindex warning. HTTP status and omitted sources stay unknown. Stop on error or mismatch. Never retry live."
+    "expected": "Synthetic Fixture Workshop, 19 findings (11 pass, 6 warning, 1 missing, 1 unknown) with a noindex warning. HTTP status and omitted sources stay unknown. Stop on error or mismatch. Never retry live."
   },
   "interfaces": {
     "local-cli": {
       "command": "node \"$GEO/bin/geo-inspector.mjs\" https://fixture.example.com/ --html \"$GEO/examples/fixture.html\" --robots \"$GEO/examples/robots.txt\" --sitemap \"$GEO/examples/sitemap.xml\" --llms \"$GEO/examples/llms.txt\"",
       "offline": "node \"$GEO/bin/geo-inspector.mjs\" https://fixture.example.com/ --html \"$GEO/examples/fixture.html\" --robots \"$GEO/examples/robots.txt\" --sitemap \"$GEO/examples/sitemap.xml\" --llms \"$GEO/examples/llms.txt\"",
-      "usage": "URL first, then exactly one of --live or --html FILE. A URL alone now fails. Only --live sends requests. All source files require --html and are incompatible with --live. Use each option once with space-separated values.",
+      "usage": "Use --version or --help alone. For audits put the URL first, then exactly one of --live or --html FILE. A URL alone now fails. Only --live sends requests. All source files require --html and are incompatible with --live. Use each option once with space-separated values.",
       "sharedOptions": ["--format json|md", "--output FILE", "--observations FILE"],
       "outputs": [
         "json",
@@ -28,13 +45,27 @@
       "args": [
         "/absolute/path/to/geo-inspector/bin/mcp.mjs"
       ],
-      "configuration": "Template only. Replace /absolute/path/to/geo-inspector with the trusted checkout's absolute path only in private client config. Never resolve the server relative to the client working directory.",
-      "serverInfo": { "name": "geo-inspector", "version": "0.1.0" },
+      "configuration": "Template only. Replace /absolute/path/to/geo-inspector with the verified absolute GEO path (installed package or checkout) only in private client config. Never resolve the server relative to the client working directory.",
+      "serverInfo": { "name": "geo-inspector", "version": "0.1.1" },
       "offlineExample": "node \"$GEO/examples/offline-mcp.mjs\"",
       "verification": "Match JSON-RPC 2.0 IDs and successful results. Check the initialize result against serverInfo, send notifications/initialized, then verify tools/list names and schemas before tools/call. Call only audit_offline_artifacts with fixture text. Stop on any mismatch or error.",
       "tools": [
         {
           "name": "audit_public_https",
+          "inputSchema": {
+            "type": "object",
+            "description": "The complete JSON-RPC request must fit in 8388608 UTF-8 bytes (8 MiB), excluding LF or CRLF.",
+            "properties": {
+              "url": {
+                "type": "string",
+                "pattern": "^[Hh][Tt][Tt][Pp][Ss]://"
+              }
+            },
+            "required": [
+              "url"
+            ],
+            "additionalProperties": false
+          },
           "network": "live public HTTPS requests",
           "required": ["url"],
           "additionalProperties": false,
@@ -44,6 +75,44 @@
         },
         {
           "name": "audit_offline_artifacts",
+          "inputSchema": {
+            "type": "object",
+            "description": "The complete JSON-RPC request must fit in 8388608 UTF-8 bytes (8 MiB), excluding LF or CRLF.",
+            "properties": {
+              "url": {
+                "type": "string",
+                "description": "Absolute HTTP(S) source URL without credentials",
+                "minLength": 1
+              },
+              "html": {
+                "type": "string",
+                "maxLength": 2097152,
+                "description": "Up to 2097152 UTF-8 bytes (2 MiB) after JSON decoding. maxLength counts characters.",
+                "minLength": 1,
+                "pattern": "^(?![\\s\\S]*\\u0000)[\\s\\S]*[^\\s<]"
+              },
+              "robots": {
+                "type": "string",
+                "maxLength": 2097152,
+                "description": "Up to 2097152 UTF-8 bytes (2 MiB) after JSON decoding. maxLength counts characters."
+              },
+              "sitemap": {
+                "type": "string",
+                "maxLength": 2097152,
+                "description": "Up to 2097152 UTF-8 bytes (2 MiB) after JSON decoding. maxLength counts characters."
+              },
+              "llms": {
+                "type": "string",
+                "maxLength": 2097152,
+                "description": "Up to 2097152 UTF-8 bytes (2 MiB) after JSON decoding. maxLength counts characters."
+              }
+            },
+            "required": [
+              "url",
+              "html"
+            ],
+            "additionalProperties": false
+          },
           "network": "none",
           "required": ["url", "html"],
           "additionalProperties": false,
@@ -59,7 +128,7 @@
       ]
     },
     "browser": {
-      "module": "Browser workspace; standalone module build via npm run build:core",
+      "module": "Browser workspace; source checkout standalone module build via npm run build:core",
       "exports": [
         "auditOffline",
         "readOfflineFile",

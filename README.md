@@ -14,16 +14,37 @@ Copy and both downloads include all checks, even when the list is filtered. Manu
 
 [中文说明](#本地命令行与-mcp)
 
-Use Node.js 22+ with dependencies already installed. Setup with `npm ci` may need network access. For the offline example, start in the trusted GEO Inspector checkout root and set `GEO` once. The remaining commands work from any directory in that shell. Keep the resolved path private.
+### Offline package (v0.1.1)
+
+Use Node.js 22+ with npm. Place the trusted geo-inspector-0.1.1.tgz and its verified .tgz.sha256 sidecar in a fresh directory. From there, check the digest and install into a new geo-local directory. This works with an empty npm cache. Stop on any error.
+
+```sh
+shasum -a 256 -c geo-inspector-0.1.1.tgz.sha256 &&
+npm install --prefix ./geo-local --offline --ignore-scripts --no-audit --no-fund ./geo-inspector-0.1.1.tgz &&
+GEO="$(pwd -P)/geo-local/node_modules/geo-inspector"
+```
+
+Use a checksum from a trusted source. A matching file alone cannot authenticate its publisher. The installed commands are `./geo-local/node_modules/.bin/geo-inspector` and `./geo-local/node_modules/.bin/geo-inspector-mcp` in the installation directory. Run the former with `--version` to check for `0.1.1`. The latter starts the stdio server.
+
+### Source checkout
+
+For a source checkout only, run npm ci in its trusted root (may need network access), then set GEO as shown below. Skip this step for the installed package.
 
 ```sh
 GEO="$(pwd -P)"
+```
+
+### Offline example
+
+With GEO set by either method, run the examples from any directory in that shell. Keep the resolved path private.
+
+```sh
 node "$GEO/bin/geo-inspector.mjs" https://fixture.example.com/ --html "$GEO/examples/fixture.html" \
   --robots "$GEO/examples/robots.txt" --sitemap "$GEO/examples/sitemap.xml" --llms "$GEO/examples/llms.txt"
 node "$GEO/examples/offline-mcp.mjs"
 ```
 
-The CLI reads local copies of the four text fields from [public/demonstration.json](public/demonstration.json). The [MCP example](examples/offline-mcp.mjs) starts this checkout’s server and verifies it before sending the same synthetic inputs. Both print a JSON report for **Fixture Workshop**. Look for the intentional `noindex` warning and `unknown` HTTP status. The counts describe checks and cannot establish rankings, traffic or AI citations. Neither example fetches the URL or retries live.
+The CLI reads local copies of the four text fields from [public/demonstration.json](public/demonstration.json). The [MCP example](examples/offline-mcp.mjs) starts the server under `GEO` and verifies it before sending the same synthetic inputs. Both print a JSON report for **Fixture Workshop** with 19 findings (11 pass, 6 warning, 1 missing, 1 unknown). Look for the intentional `noindex` warning and `unknown` HTTP status. The counts describe checks and cannot establish rankings, traffic or AI citations. Neither example fetches the URL or retries live.
 
 For an offline audit, supply an absolute HTTP(S) URL without credentials and a nonblank HTML file. The URL is a label and base for resolving links. Page identity and canonical comparisons ignore fragments and retain query strings. The report preserves the original canonical link as evidence. No requests are made. Omit any unavailable optional files. Missing sources and HTTP status remain unknown.
 
@@ -39,16 +60,37 @@ The live audit requests the page, robots.txt, a same-origin sitemap and llms.txt
 
 ## 本地命令行与 MCP
 
-使用 Node.js 22 或更高版本。请先备好依赖，安装命令 `npm ci` 可能需要联网。在可信的 GEO Inspector 项目根目录执行第一行，随后可在同一终端的任意目录执行后两条命令。请勿公开本机路径。
+### 离线安装包（v0.1.1）
+
+请先备好 Node.js 22 或更高版本和 npm。将可信的 geo-inspector-0.1.1.tgz 和已核实来源的 .tgz.sha256 校验文件放入空目录。在该目录核对摘要并安装到新的 geo-local 目录，npm 缓存可为空。任一步失败请停止。
+
+```sh
+shasum -a 256 -c geo-inspector-0.1.1.tgz.sha256 &&
+npm install --prefix ./geo-local --offline --ignore-scripts --no-audit --no-fund ./geo-inspector-0.1.1.tgz &&
+GEO="$(pwd -P)/geo-local/node_modules/geo-inspector"
+```
+
+校验文件需要来自可信渠道，摘要一致本身无法证明发布者身份。安装目录下的 `./geo-local/node_modules/.bin/geo-inspector --version` 应显示 `0.1.1`，`./geo-local/node_modules/.bin/geo-inspector-mcp` 可启动 stdio 服务。
+
+### 源码安装
+
+仅源码方式需要在可信项目根目录执行 npm ci（可能联网），再按下方命令设置 GEO。使用离线包请跳过这一步。
 
 ```sh
 GEO="$(pwd -P)"
+```
+
+### 离线样例
+
+任选一种方式设置 GEO 后，可在同一终端的任意目录运行以下示例。请勿公开本机路径。
+
+```sh
 node "$GEO/bin/geo-inspector.mjs" https://fixture.example.com/ --html "$GEO/examples/fixture.html" \
   --robots "$GEO/examples/robots.txt" --sitemap "$GEO/examples/sitemap.xml" --llms "$GEO/examples/llms.txt"
 node "$GEO/examples/offline-mcp.mjs"
 ```
 
-两条命令都使用 `public/demonstration.json` 的合成样例。CLI 读取四份同内容文件，MCP 示例先核对服务身份和工具，再传入原始文本。两份 JSON 报告都应显示 Fixture Workshop 和 `noindex` 警告。离线 HTTP 状态为未知，检查计数无法证明排名、流量或 AI 引用。
+两条命令都使用 `public/demonstration.json` 的合成样例。CLI 读取四份同内容文件，MCP 示例先核对服务身份和工具，再传入原始文本。两份 JSON 报告都应包含 19 项检查（11 项通过、6 项警告、1 项缺失、1 项未知），并显示 Fixture Workshop 和 `noindex` 警告。离线 HTTP 状态为未知，检查计数无法证明排名、流量或 AI 引用。
 
 离线审计使用不含凭据的 HTTP 或 HTTPS 网址作为来源标识，必须提供非空白 HTML。其他三个文件可省略，缺失的证据标为未知。只传网址会报错。离线失败时应停止，禁止自动联网重试。
 
@@ -56,7 +98,7 @@ node "$GEO/examples/offline-mcp.mjs"
 
 网址放在首位。每个选项只能使用一次，参数用空格分隔。未知选项、重复选项、缺值、额外参数和等号写法都会在访问文件或网络前报错。`--live` 与四种来源文件互斥。`--robots`、`--sitemap`、`--llms` 均需配合 `--html`。两种模式都支持 `--format json`（默认）或 `--format md`、`--output FILE`（仅新建）和 `--observations FILE`（仅本地处理）。每份输入文件须为不超过 2 MiB 的 UTF-8 普通文件，请直接指定文件本身，避免符号链接。
 
-本地 MCP 使用 stdio。仅在客户端私有配置中，将下方占位符 `/absolute/path/to/geo-inspector` 换成已核实的项目根目录绝对路径。请勿填写相对路径或把终端变量写入 JSON，客户端的工作目录可能属于其他项目。
+本地 MCP 使用 stdio。仅在客户端私有配置中，将下方占位符 `/absolute/path/to/geo-inspector` 换成已核实的 GEO 绝对路径（安装包或源码根目录）。请勿填写相对路径或把终端变量写入 JSON，客户端的工作目录可能属于其他项目。
 
 ```json
 {"command":"node","args":["/absolute/path/to/geo-inspector/bin/mcp.mjs"]}
@@ -68,7 +110,7 @@ node "$GEO/examples/offline-mcp.mjs"
 
 MCP 请求 ID 支持字符串或规范十进制整数，整数范围为 `-9007199254740991` 到 `9007199254740991`，含两端。数字不能带前导零、正号、小数点或指数，也不能写作 `-0`。例如，数字 `1e-400` 会在调用工具前被拒绝，字符串 `"1e-400"` 则原样返回。缺少 ID 的通知不会调用工具。
 
-## Browser application and core
+## Browser application and core (source checkout)
 
 ```sh
 npm run build:core
@@ -78,13 +120,13 @@ Use npm run dev for development, npm run build for the static web app deployed f
 
 ## Local MCP
 
-For stdio, replace `/absolute/path/to/geo-inspector` with the absolute root of the trusted checkout **only in your private client config**. Use a literal path in JSON. A relative path can launch another project’s server from the client’s working directory.
+For stdio, replace `/absolute/path/to/geo-inspector` with the verified absolute value of `GEO` (installed package or checkout root) **only in your private client config**. Use a literal path in JSON. A relative path can launch another project’s server from the client’s working directory.
 
 ```json
 {"command":"node","args":["/absolute/path/to/geo-inspector/bin/mcp.mjs"]}
 ```
 
-Check each JSON-RPC 2.0 response for a matching ID and a successful result. Verify `initialize` returns `serverInfo.name` equal to `geo-inspector` and the version from this checkout’s `package.json`. Send `notifications/initialized`, then verify both tool names and argument schemas with `tools/list` before sending any source text. Stop on mismatch or error. The demo issues a single `tools/call` for `audit_offline_artifacts`.
+Check each JSON-RPC 2.0 response for a matching ID and a successful result. Verify `initialize` returns `serverInfo.name` equal to `geo-inspector` and the version from the local `package.json`. Send `notifications/initialized`, then verify both tool names and argument schemas with `tools/list` before sending any source text. Stop on mismatch or error. The demo issues a single `tools/call` for `audit_offline_artifacts`.
 
 - `audit_public_https` takes only `url`. It sends live HTTPS requests and requires explicit authorization.
 - `audit_offline_artifacts` takes e.g. `{"url":"https://example.com/","html":"<title>Example</title>"}`. Supply nonblank HTML and optional `robots`, `sitemap` and `llms` as text, up to 2 MiB each. The server never opens paths or fetches URLs for this tool.
@@ -111,6 +153,20 @@ Direct fetches require a public HTTPS hostname on port 443, no credentials. IP l
 
 Open-source MIT software. Run only on pages you are permitted to retrieve. This is not affiliation with Google, OpenAI, Anthropic, Bing or other crawler operators.
 
-## Verification
+## Verification (source checkout)
 
 `npm test` uses synthetic fixtures and mocked DNS and HTTPS to check robots patterns, sitemap parsing, head/document checks, explicit citation import, URL/IP/DNS/redirect restrictions, offline browser API, CLI and MCP. `npm run build:core` builds the browser library. `npm run build` builds both language versions of the app.
+
+### Building the offline package
+
+Run `npm run pack:offline` from a trusted checkout with the locked runtime archives already in the npm cache. This is the release build command. A plain `npm pack` uses the working dependency tree and skips provenance generation and verification. A missing builder cache entry stops the offline build. Installing the resulting tarball only needs Node.js and npm. The checksum examples use `shasum` or you can use `sha256sum -c geo-inspector-0.1.1.tgz.sha256` on Linux.
+
+The build runs `npm ci --offline --omit=dev --ignore-scripts` in two fresh directories, checks the allowlist and compares tarball bytes. It installs with a separate empty cache, tests both commands from another directory and checks the full synthetic report apart from its date and version. DNS and HTTP calls are intercepted. Reproducibility was checked on macOS arm64 with Node.js 22.22.1 and npm 10.9.4. Other toolchains may produce different archive bytes.
+
+The verified outputs are `release/geo-inspector-0.1.1.tgz` and its `.sha256` file. The tarball includes [third-party notices](THIRD_PARTY_NOTICES.md) and a generated `runtime-lock.json` with SHA-256 hashes of packaged source inputs and the checkout lockfile, plus upstream dependency versions, archive locations and integrity values. Keep the digest available through a trusted channel.
+
+### 构建离线包
+
+在可信的源码目录执行 `npm run pack:offline`。构建需要 npm 缓存中已有锁文件指定的运行时依赖，缺少缓存会停止。普通 `npm pack` 会使用工作目录里的依赖，并跳过来源记录和安装验证。离线包的使用者只需预装 Node.js 和 npm，校验命令使用 `shasum`，Linux 也可使用 `sha256sum -c geo-inspector-0.1.1.tgz.sha256`。
+
+脚本在两个新目录独立打包，逐字节比对后使用空缓存安装，在其他目录运行两个命令并核对完整样例报告。验证环境为 macOS arm64、Node.js 22.22.1 和 npm 10.9.4。通过后可在 `release/` 中找到安装包和校验文件。包内的 `runtime-lock.json` 记录源码摘要及依赖来源，`THIRD_PARTY_NOTICES.md` 列出直接和传递依赖的版本与许可。
